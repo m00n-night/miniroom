@@ -643,7 +643,6 @@
       #houseDragGhost {position:absolute;display:none;pointer-events:none;z-index:4;image-rendering:pixelated;opacity:.72;outline:2px dashed #9ae3b3;filter:drop-shadow(0 0 5px #5fcf8a);}
       #houseDragGhost.invalid {outline-color:#ff6859;filter:drop-shadow(0 0 5px #ff6859);}
       #houseDragHint {position:absolute;display:none;z-index:5;pointer-events:none;white-space:nowrap;color:#fff;background:#32251fe8;border:1px solid #e4c9ad;border-radius:6px;padding:4px 8px;font-size:13px;transform:translate(-50%,-100%);}
-      .house-drag-mode {font-size:13px;}
       #houseBuild .cols label select {width:100%;}
       #houseBuild .cols label {min-width:100px;}
       #houseBuild .build-wall-editor {display:grid;gap:9px;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--panel);}
@@ -1059,6 +1058,10 @@
           <small id="wxs" aria-live="polite"></small>
         </div>
         </section>
+        <section class="settings-section"><h3>그림 스타일</h3><div class="cols seg" id="stylesel"><button data-st="illust">일러스트 (단면·외곽선)</button><button data-st="plain">기본</button></div></section>
+        
+        
+        <section class="settings-section"><h3>집 받침</h3><div class="cols seg" id="groundsel"><button data-gr="none">없음 (떠 있기)</button><button data-gr="lawn">얇은 잔디밭</button><button data-gr="island">흙 섬</button><button data-gr="water">물 위 (기둥)</button></div></section>
         <section class="settings-section"><h3>화면 가장자리 나뭇잎</h3><div class="cols seg" id="leafsel"><button data-lf="on">보이기</button><button data-lf="off">숨기기</button></div></section>
         <section class="settings-section"><h3>오로라</h3><div class="cols seg" id="aurorasel"><button data-au="some">가끔 (맑은 밤)</button><button data-au="always">매일 밤</button><button data-au="off">끄기</button></div></section>
         <section class="settings-section"><h3>환경음</h3><div class="viewbar" id="weatherAudio"><div class="cols seg"><button id="wxAudio" aria-pressed="false">소리 켜기</button><label for="wxVolume">음량</label><input id="wxVolume" type="range" min="0" max="100" value="35" aria-label="환경음 음량" style="width:110px;height:36px"><small id="wxAudioStatus" aria-live="polite">날씨·시간·방에 놓인 물건에 맞춰 재생</small></div>
@@ -11877,6 +11880,212 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
           },
         };
 
+
+        // ── 부분 지붕(지붕·차양): 방 일부 위에 놓는다. 같은 종류를 맞닿게 놓으면 하나로 이어진다 ──
+        function roofPieceModel(it, t, on) {
+          const D = ITEMS[it.k], kind = D.roofPiece, r = (it.rot || 0) & 3;
+          const lb = t ? [t.nl, t.nd, t.nr, t.nu][r] : false, la = t ? [t.nr, t.nu, t.nl, t.nd][r] : false,
+            ub = t ? [t.nu, t.nl, t.nd, t.nr][r] : false, ua = t ? [t.nd, t.nr, t.nu, t.nl][r] : false;
+          let H = 72; try { H = hHeight(hRoom()); } catch {}
+          const out = [], F = "A", K1 = { keep: 1 }, wx = (it.gx || 0) * 8, wy = (it.gy || 0) * 8,
+            hs = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; },
+            // 이어진 쪽은 끝까지, 끝나는 쪽은 처마처럼 조금 더 나온다
+            e0x = lb ? 0 : -2, e1x = la ? 32 : 34, e0y = ub ? 0 : -2, e1y = ua ? 32 : 34;
+          const posts = (w = 3) => { if (on === false) return; for (const [cx, cy, ok] of [[1, 1, !lb && !ub], [31 - w, 1, !la && !ub], [1, 31 - w, !lb && !ua], [31 - w, 31 - w, !la && !ua]]) if (ok) out.push(B(cx, cy, 0, w, w, H + 1, F)); };
+          if (kind === "pergola" || kind === "wisteria") {
+            posts();
+            // 둘레 들보(이어진 쪽은 생략) + 위에 걸친 서까래
+            if (!ub) out.push(B(lb ? 0 : 1, 1, H + 1, (la ? 32 : 31) - (lb ? 0 : 1), 3, 4, F));
+            if (!ua) out.push(B(lb ? 0 : 1, 28, H + 1, (la ? 32 : 31) - (lb ? 0 : 1), 3, 4, F));
+            if (!lb) out.push(B(1, ub ? 0 : 1, H + 1, 3, (ua ? 32 : 31) - (ub ? 0 : 1), 4, F));
+            if (!la) out.push(B(28, ub ? 0 : 1, H + 1, 3, (ua ? 32 : 31) - (ub ? 0 : 1), 4, F));
+            for (let x = 3; x < 32; x += 8) out.push(B(x, e0y, H + 5, 2, e1y - e0y, 2, "a"));
+            for (let y = 7; y < 32; y += 16) out.push(B(e0x, y, H + 7, e1x - e0x, 1.4, 1.2, F));
+            if (kind === "wisteria") {
+              // 위에 덮인 잎과 아래로 늘어진 보랏빛 꽃송이
+              for (let cx = 0; cx < 32; cx += 6) for (let cy = 0; cy < 32; cy += 6) {
+                const h = hs(wx + cx, wy + cy);
+                if (h < 0.5) out.push(B(cx - 1 + h * 3, cy - 1 + h * 2, H + 6.5, 6 + h * 3, 6 + h * 2, 2.4, h < 0.2 ? "#5f8f45" : "#79a956", { sph: 1, keep: 1 }));
+                else if (h < 0.85) out.push(B(cx + h * 2, cy + 1, H + 6.8, 3.6, 3.6, 2.6, h < 0.68 ? "#a98ae0" : "#c4aef0", { sph: 1, keep: 1 }));
+              }
+              for (let cx = 1; cx < 32; cx += 4) for (let cy = 1; cy < 32; cy += 4) {
+                const h = hs(wx + cx + 101, wy + cy + 37);
+                if (h > 0.42) continue;
+                const len = 5 + h * 30, z0 = H + 2 - len, c = h < 0.11 ? "#8f6fcc" : h < 0.22 ? "#a98ae0" : "#b59cea";
+                out.push(B(cx, cy, z0 + 2, 2.2, 2.2, len - 2, c, { sph: "cyl", keep: 1 }));
+                out.push(B(cx + 0.4, cy + 0.4, z0, 1.4, 1.4, 2.4, "#d7c8f6", { sph: 1, keep: 1 }));
+                if (h < 0.15) out.push(B(cx + 1.5, cy - 0.5, H - 2, 1.6, 2.2, 4, "#6f9a4a", { sph: 1, keep: 1 }));
+              }
+            }
+          } else if (kind === "lattice") {
+            // 격자 천장: 가는 목재 살을 가로세로로 엮는다 (이어지면 격자도 이어진다)
+            if (!ub) out.push(B(e0x, e0y, H + 2, e1x - e0x, 2, 3, "a")); if (!ua) out.push(B(e0x, e1y - 2, H + 2, e1x - e0x, 2, 3, "a"));
+            if (!lb) out.push(B(e0x, e0y, H + 2, 2, e1y - e0y, 3, "a")); if (!la) out.push(B(e1x - 2, e0y, H + 2, 2, e1y - e0y, 3, "a"));
+            for (let x = 0; x < 32; x += 4) out.push(B(x + 1.3, e0y, H + 3, 1.2, e1y - e0y, 1.4, F));
+            for (let y = 0; y < 32; y += 4) out.push(B(e0x, y + 1.3, H + 4.2, e1x - e0x, 1.2, 1.2, F));
+            posts(2);
+          } else if (kind === "glass") {
+            posts(2);
+            // 얇은 철 테두리 + 연한 청록 유리판, 이어진 이음매엔 가는 창살만
+            const z = H + 3;
+            out.push(B(e0x, e0y, z + 0.4, e1x - e0x, e1y - e0y, 0.8, "#bfe8e2", { gl: 0.32, keep: 1 }));
+            if (!ub) out.push(B(e0x, e0y, z, e1x - e0x, 1.4, 1.6, F)); else out.push(B(e0x, 0, z + 0.6, e1x - e0x, 0.6, 0.8, F));
+            if (!ua) out.push(B(e0x, e1y - 1.4, z, e1x - e0x, 1.4, 1.6, F));
+            if (!lb) out.push(B(e0x, e0y, z, 1.4, e1y - e0y, 1.6, F)); else out.push(B(0, e0y, z + 0.6, 0.6, e1y - e0y, 0.8, F));
+            if (!la) out.push(B(e1x - 1.4, e0y, z, 1.4, e1y - e0y, 1.6, F));
+            out.push(B(15.5, e0y, z + 0.6, 1, e1y - e0y, 0.8, F));
+          } else if (kind === "woodroof") {
+            posts();
+            // 판자 지붕: 판자마다 색을 조금씩 달리하고, 끝나는 쪽엔 처마 판
+            for (let y = e0y, i = 0; y < e1y; y += 4, i++) {
+              const h = hs(wx + 7, wy + y), c = h < 0.33 ? "A" : h < 0.66 ? "a" : "L";
+              out.push(B(e0x, y, H + 3, e1x - e0x, Math.min(3.6, e1y - y), 2, c));
+            }
+            if (!ub) out.push(B(e0x, e0y - 0.5, H + 1.5, e1x - e0x, 1.5, 3.5, "a"));
+            if (!ua) out.push(B(e0x, e1y - 1, H + 1.5, e1x - e0x, 1.5, 3.5, "a"));
+            if (!lb) out.push(B(e0x - 0.5, e0y, H + 1.5, 1.5, e1y - e0y, 3.5, "a"));
+            if (!la) out.push(B(e1x - 1, e0y, H + 1.5, 1.5, e1y - e0y, 3.5, "a"));
+            if (on !== false) { if (!ub) out.push(B(lb ? 0 : 1, 1, H, (la ? 32 : 31) - (lb ? 0 : 1), 2.5, 3, F)); if (!ua) out.push(B(lb ? 0 : 1, 28.5, H, (la ? 32 : 31) - (lb ? 0 : 1), 2.5, 3, F)); }
+          } else if (kind === "awning") {
+            posts(2);
+            // 줄무늬 천 차양: 4px마다 색이 바뀌고, 끝나는 앞쪽엔 물결 술
+            for (let x = e0x; x < e1x; x += 4) {
+              const c = Math.floor((wx + x + 64) / 4) & 1 ? "A" : "#fff6ea";
+              out.push(B(x, e0y, H + 3, Math.min(4, e1x - x), e1y - e0y, 1.2, c, c === "A" ? null : K1));
+              if (!ua) out.push(B(x + 0.5, e1y - 1, H, Math.min(3, e1x - x - 0.5), 1, 3, c, { sph: 1, ...(c === "A" ? {} : K1) }));
+              if (!ub) out.push(B(x + 0.5, e0y, H + 0.6, Math.min(3, e1x - x - 0.5), 1, 2.4, c, { sph: 1, ...(c === "A" ? {} : K1) }));
+            }
+          }
+          return out;
+        }
+        const roofPieceDef = (k, n, A, kind, tog = "기둥") => (ITEMS[k] = { n, c: "지붕·차양", L: "c", w: 2, d: 2, A, ...(tog ? { tog } : {}), roofPiece: kind, b: (on, it) => roofPieceModel(it || { k, gx: 0, gy: 0 }, null, on) });
+        roofPieceDef("pergola", "나무 퍼걸러", "#b98a5e", "pergola");
+        roofPieceDef("wisteriapergola", "등나무 퍼걸러", "#f1e6d2", "wisteria");
+        roofPieceDef("glasscanopy", "유리 차양", "#4f5a5c", "glass");
+        roofPieceDef("woodroof", "나무 차양 지붕", "#a8754c", "woodroof");
+        roofPieceDef("awning", "줄무늬 천 차양", "#d9787a", "awning");
+        roofPieceDef("latticeceiling", "격자 천장", "#d8b787", "lattice");
+
+        // ── 새 식물: 우드톤 화분·라탄 바구니·나무 상자에 모양이 다른 식물들 ──
+        {
+          const WD1 = "#a8754c", WD2 = "#8a5a3a", WD3 = "#c9935e", TERRA = "#c46a48", CREAM = "#efe6d6", RAT = "#d6b07a";
+          const FL = ["#f4a6b8", "#ffd27a", "#c9a7f0", "#ffffff", "#ff8f6b", "#9fc4ff", "#f7c6d9"];
+          const hh = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+          // 원목 화분(나무 띠를 두른 원통), 라탄 바구니
+          const woodPot = (cx, cy, r, h, c = WD1) => [B(cx - r, cy - r, 0, r * 2, r * 2, h, c, { sph: "cyl", t: "planks" }), B(cx - r - 0.3, cy - r - 0.3, h * 0.35, r * 2 + 0.6, r * 2 + 0.6, 0.9, WD2, { sph: "cyl" }), B(cx - r + 0.6, cy - r + 0.6, h - 0.6, r * 2 - 1.2, r * 2 - 1.2, 0.8, "#5a3a28", { sph: "cyl" })];
+          const basket = (cx, cy, r, h) => [B(cx - r, cy - r, 0, r * 2, r * 2, h, RAT, { sph: "cyl", t: "wicker", keep: 1 }), B(cx - r - 0.4, cy - r - 0.4, h - 1.2, r * 2 + 0.8, r * 2 + 0.8, 1.2, "#c49a62", { sph: "cyl", keep: 1 }), B(cx - r + 0.8, cy - r + 0.8, h - 0.7, r * 2 - 1.6, r * 2 - 1.6, 0.8, "#5a3a28", { sph: "cyl" })];
+          const leafV = (x, y, z, w, h, c, d = 1.6) => B(x, y, z, w, d, h, c, { sph: 1, t: "leafO", keep: 1 });
+          const blob = (x, y, z, s, c, t = "leaves") => B(x, y, z, s, s, s * 0.8, c, { sph: 1, t, keep: 1 });
+          // 늘어지는 덩굴 가닥 (z0에서 len만큼 아래로, 잎이 번갈아)
+          const trail = (x, y, z0, len, seed) => { const o = []; for (let k = 0; k < len; k += 2.4) { const s = Math.sin((k + seed) * 0.7); o.push(B(x + s * 1.1, y + Math.cos(k * 0.5) * 0.5, z0 - k - 2.2, 2.4, 1.8, 2.2, (Math.floor(k / 2.4) + seed) % 3 ? "#4f9a4c" : "#77b85a", { sph: 1, keep: 1 })); } return o; };
+          // 꽃 덤불: 잎 깔개 + 크기·높이 제각각인 꽃송이
+          const flowerMass = (x0, y0, w, d, z, seed, dense = 1) => {
+            const o = [];
+            for (let x = x0; x < x0 + w - 2; x += 3.2) for (let y = y0; y < y0 + d - 2; y += 3.2) { const h = hh(seed + x * 7, y * 13 + seed); o.push(blob(x - 0.5 + h, y - 0.5, z + h * 1.5, 4.4 + h * 1.6, h < 0.45 ? "#4f8f45" : "#6fae55")); }
+            for (let x = x0; x < x0 + w - 1.5; x += 2.4 / dense) for (let y = y0; y < y0 + d - 1.5; y += 2.6 / dense) { const h = hh(seed + x * 31, y * 17 + seed * 3); if (h < 0.35) continue;
+              const sz = 2.4 + h * 2.4, c = FL[Math.floor(h * 977) % FL.length]; o.push(B(x, y, z + 3 + h * 4, sz, sz, sz * 0.8, c, { sph: 1, keep: 1 }));
+              if (h > 0.8) o.push(B(x + sz * 0.3, y + sz * 0.3, z + 3.6 + h * 4 + sz * 0.6, 1, 1, 1, "#fff6c8", { sph: 1, keep: 1 })); }
+            return o; };
+          const P = (k, n, w, d, A, b, extra = {}) => (ITEMS[k] = { n, c: "식물", L: "f", w, d, A, b, ...extra });
+
+          P("fiddlefig", "떡갈고무나무", 1, 1, WD1, () => { const o = [...woodPot(8, 8, 5.2, 10)];
+            o.push(B(7.4, 7.4, 9, 1.3, 1.3, 30, "#7a5a3a", { t: "trunk", keep: 1 }));
+            const L = [[2.5, 8, 13, -1], [9, 8, 16, 1], [3, 7, 20, -1], [9.5, 7.5, 23, 1], [4, 8.5, 27, -1], [8.5, 6, 30, 1], [6, 7.5, 34, 0]];
+            for (const [x, y, z, s] of L) o.push(B(x, y - 1, z, 5.8, 2.2, 6.6, ["#2f6f3c", "#3d8a4a", "#2a6236"][Math.abs(z) % 3], { sph: 1, t: "mleafO", keep: 1 }));
+            return o; });
+          P("areca", "아레카 야자 바구니", 1, 1, RAT, () => { const o = [...basket(8, 8, 5.5, 8)];
+            for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, len = 10 + (i % 3) * 3, dx = Math.cos(a), dy = Math.sin(a);
+              o.push(B(7.6 + dx * 1.2, 7.6 + dy * 1.2, 8, 0.8, 0.8, 8 + (i % 3) * 3, "#5c8a3c", { keep: 1 }));
+              for (let k = 0; k < 5; k++) { const t = k / 5, x = 8 + dx * (1.5 + t * len * 0.55), y = 8 + dy * (1.5 + t * len * 0.55), z = 14 + (i % 3) * 3 + t * 6 - t * t * 9;
+                o.push(B(x - 1.6, y - 1.6, z, 3.2, 3.2, 1.4, k % 2 ? "#6fae55" : "#5c9a46", { sph: 1, keep: 1 })); } }
+            return o; });
+          P("pothos", "늘어지는 스킨답서스", 1, 1, CREAM, () => { const o = [...potR(8, 8, 4.4, 7, "A")];
+            o.push(blob(3.5, 3.5, 6.5, 6, "#5aa04a"), blob(7, 6, 7.5, 5.4, "#7ab85a"), blob(5, 8, 8, 5, "#4f9a4c"));
+            o.push(...trail(3, 12.5, 9, 18, 1), ...trail(7.5, 13, 8.5, 26, 2), ...trail(12, 11, 9, 14, 3), ...trail(12.5, 6, 9, 20, 4));
+            return o; }, { rs: 0 });
+          P("pampas", "팜파스 그라스 화병", 1, 1, CREAM, () => { const o = [B(5, 5, 0, 6, 6, 4, "A", { sph: "cyl" }), B(4, 4, 3, 8, 8, 8, "A", { sph: 1 }), B(5.6, 5.6, 10, 4.8, 4.8, 4, "A", { sph: "cyl" })];
+            const S = [[-5, -1, 20], [-2.5, 2.5, 25], [0, -2, 28], [2.5, 2, 24], [5, -0.5, 21], [-1, 4, 19], [1.5, -4, 22]];
+            S.forEach(([dx, dy, h], i) => { for (let k = 0; k < h - 8; k += 2) { const t = k / (h - 8); o.push(B(7.6 + dx * t * 0.7, 7.6 + dy * t * 0.7, 13 + k, 0.7, 0.7, 2.2, "#b99c72", { keep: 1 })); }
+              const tx = 7.6 + dx * 0.75, ty = 7.6 + dy * 0.75, z = 13 + h - 9;
+              for (let k = 0; k < 4; k++) o.push(B(tx - 2.2 + (k % 2) * 0.6, ty - 2 + (k % 2) * 0.4, z + k * 2.6, 4.4 - k * 0.5, 4 - k * 0.4, 3.6, ["#f6ead8", "#ecdcc0", "#fbf3e6", "#e6d2b2"][(i + k) % 4], { sph: 1, keep: 1 })); });
+            return o; });
+          P("herbcrate", "허브 나무 상자", 2, 1, WD3, () => { const o = [B(0, 2, 0, 32, 12, 7, "A", { t: "planks" }), B(1, 3, 6.4, 30, 10, 0.8, "#5a3a28"), B(-0.3, 1.7, 2.5, 32.6, 12.6, 1, "a")];
+            // 바질(동글한 연두 잎), 로즈마리(가늘고 곧은 짙은 잎), 라벤더(보랏빛 이삭)
+            for (let i = 0; i < 6; i++) o.push(blob(1.5 + (i % 3) * 2.6, 3.5 + Math.floor(i / 3) * 4, 7 + (i % 2), 4, i % 2 ? "#7cc35a" : "#62b04a"));
+            for (let i = 0; i < 9; i++) o.push(B(12.5 + (i % 3) * 2.3, 4 + Math.floor(i / 3) * 2.8, 7, 0.9, 0.9, 7 + (i % 4) * 1.6, "#3f6f4a", { keep: 1 }));
+            for (let i = 0; i < 8; i++) { const x = 22.5 + (i % 4) * 2.2, y = 4 + Math.floor(i / 4) * 4; o.push(B(x, y, 7, 0.6, 0.6, 7, "#6f8f55", { keep: 1 }), B(x - 0.5, y - 0.5, 12.5 + (i % 2), 1.6, 1.6, 3.6, "#9b7fd4", { sph: 1, keep: 1 })); }
+            return o; }, { multi: 1 });
+          P("ivytrellis", "아이비 트렐리스", 1, 1, WD3, () => { const o = [B(1, 5, 0, 14, 8, 7, WD1, { t: "planks", keep: 1 }), B(2, 6, 6.4, 12, 6, 0.8, "#5a3a28")];
+            for (const x of [2, 7.4, 12.8]) o.push(B(x, 8.5, 7, 1.2, 1, 34, "A"));
+            for (let z = 12; z < 42; z += 6) o.push(B(1.5, 8.6, z, 13, 0.9, 1, "A"));
+            for (let i = 0; i < 26; i++) { const h = hh(i, 5), x = 1 + h * 12, z = 8 + i * 1.3; o.push(B(x, 7.6 + (i % 2) * 1.4, z, 3, 1.6, 2.6, i % 3 ? "#3f7f40" : "#5aa04a", { sph: 1, keep: 1 })); }
+            return o; });
+          P("ladderstand", "사다리 화분대", 2, 1, WD3, () => { const o = [];
+            // 앞다리는 비스듬히(앞이 아래), 뒷다리는 곧게: 칸마다 2px씩 뒤로 물러난다
+            for (const x of [1, 29.4]) { for (let z = 0; z < 42; z += 3) o.push(B(x, 13 - z * 0.2, z, 1.6, 1.8, 3.2, "A")); o.push(B(x, 1, 0, 1.6, 1.6, 44, "a")); }
+            [[8, 4.5], [20, 2.5], [32, 0.8]].forEach(([z, y0], k) => { const d0 = 13 - z * 0.2 - y0 + 1.6; o.push(B(1, y0, z, 30, d0, 1.4, "A", { t: "planks" }));
+              [[6, TERRA], [16, CREAM], [26, WD1]].forEach(([px, pc], m) => { const py = y0 + d0 / 2, idx = (k + m) % 4;
+                o.push(...potR(px, py, 3, 5.5, pc).map((b) => ({ ...b, z: b.z + z + 1.4 })));
+                const zt = z + 6.6;
+                if (idx === 0) o.push(blob(px - 3.2, py - 3.2, zt - 0.5, 6.4, "#5aa04a"), ...trail(px + 1, py + 2, zt, 10 + k * 3, k + m));
+                else if (idx === 1) for (let j = 0; j < 5; j++) o.push(leafV(px - 2.6 + j * 1.1, py - 0.6, zt - 0.5, 1.6, 4 + (j % 3) * 1.6, "#3f7f4a", 1.2));
+                else if (idx === 2) o.push(B(px - 2.6, py - 2.6, zt - 0.6, 5.2, 5.2, 3.2, "#9cc8a8", { sph: "dome", keep: 1 }), B(px - 1.4, py - 1.4, zt + 1.6, 2.8, 2.8, 1.8, "#c4e0c8", { sph: "dome", keep: 1 }));
+                else o.push(blob(px - 2.8, py - 2.8, zt - 0.5, 5.6, "#77b85a"), B(px - 0.8, py - 0.8, zt + 3.4, 2, 2, 1.8, "#f4a6b8", { sph: 1, keep: 1 })); }); });
+            return o; });
+          P("banana", "바나나 잎 화분", 1, 1, TERRA, () => { const o = [...potR(8, 8, 5.2, 9, "A")];
+            const L = [[0, 12, -0.7], [1.6, 14, 0.5], [3.2, 11, 1.4], [4.6, 13, -1.8], [2.4, 16, 2.6]];
+            for (const [a, len, tilt] of L) { const dx = Math.cos(a), dy = Math.sin(a); o.push(B(7.6, 7.6, 8, 1, 1, 10 + tilt * 2, "#6f9a4a", { keep: 1 }));
+              for (let k = 0; k < 6; k++) { const t = k / 6, x = 8 + dx * t * len * 0.6, y = 8 + dy * t * len * 0.6, z = 18 + tilt * 2 + t * 7 - t * t * 6;
+                o.push(B(x - 2.2, y - 2.2, z, 4.4, 4.4, 2.6, k % 2 ? "#4f9a4c" : "#5fae55", { sph: 1, t: "mleafO", keep: 1 })); } }
+            return o; });
+          P("lemontree", "레몬 나무", 1, 1, TERRA, () => { const o = [...potR(8, 8, 5.2, 9, "A")];
+            o.push(B(7.4, 7.4, 8, 1.3, 1.3, 13, "#7a5a3a", { t: "trunk", keep: 1 }), blob(2, 2.5, 18, 9, "#3f7f40"), blob(6.5, 5, 19, 9, "#4f9a4c"), blob(3.5, 7, 22, 8, "#5aa04a"), blob(5, 3.5, 24.5, 7, "#4f9a4c"));
+            for (const [x, y, z] of [[1, 9.5, 20], [12.5, 7, 21], [6.5, 12.6, 23], [11, 2, 25.5], [1, 3.5, 24.5], [9.5, 11, 18.5], [4, 12, 26]]) o.push(B(x, y, z, 3, 2.8, 3.4, "#ffd84a", { sph: 1, keep: 1 }), B(x + 0.6, y + 0.6, z + 2.2, 1, 1, 1, "#fff3a0", { sph: 1, keep: 1 }));
+            return o; });
+          P("eucalyptus", "유칼립투스 화병", 1, 1, "#cfe3e0", () => { const o = [B(5.2, 5.2, 0, 5.6, 5.6, 12, "A", { sph: "cyl", gl: 0.45 }), B(5.6, 5.6, 0.5, 4.8, 4.8, 6, "#b6d6e0", { sph: "cyl", keep: 1 })];
+            for (let i = 0; i < 5; i++) { const lean = (i - 2) * 1.8, h = 14 + (i % 3) * 4; o.push(B(7.6 + lean * 0.4, 7.6, 10, 0.6, 0.6, h, "#7a8f6a", { keep: 1 }));
+              for (let k = 2; k < h; k += 2.6) o.push(B(6.4 + lean * (0.4 + k / h * 0.6) + (k % 5.2 < 2.6 ? -1.6 : 1.4), 7.1, 10 + k, 2.6, 1.6, 2.4, k % 5.2 < 2.6 ? "#8fb3a0" : "#a6c4b2", { sph: 1, keep: 1 })); }
+            return o; });
+          P("succtray", "다육이 나무 트레이", 2, 1, WD3, () => { const o = [B(0, 2, 0, 32, 12, 3.6, "A", { t: "planks" }), B(1, 3, 3, 30, 10, 0.8, "#d9c49a")];
+            const C = [["#8fc4a8", "#c8ecd6"], ["#b6d68a", "#e2f2b8"], ["#d9a7c8", "#f4d6e8"], ["#9fd0c8", "#d6f2ec"], ["#e8b88a", "#fbe0c0"], ["#a8c890", "#dcefc6"]]; let i = 0;
+            for (let x = 2; x < 29; x += 4.6) for (const y of [3.4, 8.2]) { const h = hh(x * 3, y * 5), r = 1.8 + h * 1.2, [c1, c2] = C[i++ % C.length];
+              o.push(B(x + h, y, 3.4, r * 2, r * 2, r * 1.1, c1, { sph: "dome", keep: 1 }), B(x + h + r * 0.45, y + r * 0.45, 3.4 + r * 0.7, r * 1.1, r * 1.1, r * 0.9, c2, { sph: "dome", keep: 1 }));
+              if (h > 0.75) o.push(B(x + h + r - 0.4, y + r - 0.4, 3.4 + r * 1.4, 0.8, 0.8, 3.4, "#7a9a5a", { keep: 1 }), B(x + h + r - 0.9, y + r - 0.9, 6.6 + r * 1.4, 1.8, 1.8, 1.6, "#ff9a6b", { sph: 1, keep: 1 })); }
+            return o; }, { multi: 1 });
+          P("plantstand", "원목 화분 스탠드", 1, 1, WD1, () => { const o = [];
+            for (const [x, y] of [[2, 2], [12.4, 2], [2, 12.4], [12.4, 12.4]]) o.push(B(x, y, 0, 1.6, 1.6, 12, "A"));
+            o.push(B(1.5, 1.5, 11, 13, 13, 1.4, "A", { t: "planks" }), ...potR(8, 8, 4.6, 7, CREAM).map((b) => ({ ...b, z: b.z + 12.4 })));
+            for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; o.push(leafV(7 + Math.cos(a) * 3.2 - 1.5, 7.2 + Math.sin(a) * 3.2, 19 + (i % 2) * 2, 4.4, 7 + (i % 3) * 1.5, i % 2 ? "#3d8a4a" : "#5aa04a", 1.4)); }
+            return o; });
+          // 천장에서 내려오는 마크라메 걸이 화분
+          ITEMS.hangpothos = { n: "천장 걸이 스킨답서스", c: "식물", L: "c", w: 1, d: 1, A: CREAM, b: () => { let H = 72; try { H = hHeight(hRoom()); } catch {} const z0 = H - 30, o = [];
+              for (const [dx, dy] of [[0, 0], [1, 1], [0, 1], [1, 0]]) o.push(B(4.5 + dx * 6, 4.5 + dy * 6, z0 + 6, 0.6, 0.6, H - z0 - 6, "#e8dcc4", { keep: 1 }));
+              o.push(B(7.6, 7.6, H - 2, 0.8, 0.8, 2, "#8a6a52"), ...potR(8, 8, 4.2, 6, "A").map((b) => ({ ...b, z: b.z + z0 })));
+              o.push(blob(4, 4, z0 + 5.5, 6, "#5aa04a"), blob(7, 6, z0 + 6, 5, "#77b85a"), ...trail(3.5, 11.5, z0 + 6, 20, 1), ...trail(8, 12.5, z0 + 6, 28, 2), ...trail(12.5, 9, z0 + 6, 16, 3), ...trail(11.5, 4, z0 + 6, 22, 4));
+              return o; } };
+          // 풍성한 화단: 바닥이나 가구 위에 놓고 너비를 늘릴 수 있다. 꽃이 상자 밖으로 넘쳐흐른다
+          ITEMS.lushbed = { n: "풍성한 화단", c: "식물", L: "f", w: 2, d: 1, rs: 1, A: WD1, b: (on, it) => { const W = ((it && it.rw) || 2) * 16, sd = ((it && it.gx) || 0) * 7 + ((it && it.gy) || 0) * 13, o = [];
+              o.push(B(0, 2, 0, W, 12, 8, "A", { t: "planks" }), B(-0.4, 1.6, 7, W + 0.8, 12.8, 1.4, "a"), B(1, 3, 7.4, W - 2, 10, 0.8, "#5a3a28"));
+              o.push(...flowerMass(-0.5, 1.5, W + 1, 13, 7.5, sd, 1.15));
+              for (let x = 1; x < W - 1; x += 3.4) { const h = hh(sd + x, 9); if (h < 0.5) continue; o.push(...trail(x, 13.6, 9, 4 + h * 7, Math.floor(h * 9))); }
+              return o; } };
+          // 난간 걸이 화단: 가장자리(난간·열린 끝)에 붙인다. 물건 기준 +y가 바깥쪽
+          ITEMS.railbed = { n: "난간 걸이 화단", c: "식물", L: "f", w: 2, d: 1, rs: 1, railHang: 1, A: WD1, b: (on, it) => { const W = ((it && it.rw) || 2) * 16, sd = ((it && it.gx) || 0) * 5 + ((it && it.gy) || 0) * 9 + 3, o = [];
+              // 난간을 넘어 바깥으로 걸치는 쇠고리
+              for (const x of [3, W - 4.5]) o.push(B(x, 8, 12.4, 1.4, 9.5, 1.2, "#3e3a3a"), B(x, 8, 4, 1.4, 1.2, 9.6, "#3e3a3a"), B(x, 16.3, 6, 1.4, 1.2, 7.6, "#3e3a3a"));
+              // 바깥에 매달린 나무 상자
+              o.push(B(0, 9.5, 0, W, 8, 7, "A", { t: "planks" }), B(-0.3, 9.2, 6.2, W + 0.6, 8.6, 1.2, "a"), B(1, 10.4, 6.6, W - 2, 6.2, 0.6, "#5a3a28"));
+              o.push(...flowerMass(-0.5, 8.5, W + 1, 10, 6.8, sd, 1.25));
+              for (let x = 0.5; x < W - 0.5; x += 2.6) { const h = hh(sd + x, 6); if (h < 0.3) continue; o.push(...trail(x, 17.2, 6, 8 + h * 22, Math.floor(h * 9))); }
+              return o; } };
+          // 걸이 화단: 벽 어느 높이에나, 창틀 아래처럼 단다. 덩굴이 앞으로 늘어진다
+          ITEMS.wallbed = { n: "벽걸이 풍성한 화단", c: "식물", L: "w", w: 2, d: 1, rs: 1, A: WD1, b: (on, it) => { const W = ((it && it.rw) || 2) * 16, sd = ((it && it.gx) || 0) * 11 + 5, o = [];
+              o.push(B(2, 0, 2, 2, 7, 1.4, "#3e3a3a"), B(W - 4, 0, 2, 2, 7, 1.4, "#3e3a3a"), B(0, 0.5, 3, W, 7.5, 6, "A", { t: "planks" }), B(-0.3, 0.2, 8.4, W + 0.6, 8, 1.2, "a"), B(1, 1.3, 8.8, W - 2, 6, 0.6, "#5a3a28"));
+              o.push(...flowerMass(-0.5, 0, W + 1, 9, 9, sd, 1.2));
+              for (let x = 1; x < W - 1; x += 3) { const h = hh(sd + x, 4); if (h < 0.35) continue; o.push(...trail(x, 8.2, 9, 5 + h * 12, Math.floor(h * 9))); }
+              return o; } };
+        }
+
         // 천장 창문: 천장에 유리창을 달고, 낮에는 창 모양 햇빛 기둥이 바닥까지 내려온다
         ITEMS.skylight = {
           n: "천장 창문",
@@ -11898,6 +12107,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
             return r;
           },
         };
+
 
         // 꺼진 바닥(선큰 거실): 바닥을 뚫고 한~세 단 내려간 공간. 안에 가구·러그를 놓고, 한쪽에 계단을 둘 수 있다
         ITEMS.sunkenpit = {
@@ -13142,6 +13352,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
           "창문",
           "러그",
           "파티션",
+          "지붕·차양",
           "식물",
           "정원·물",
           "동물",
@@ -13984,7 +14195,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
             ...( ["bricks","stoneO","waterT","glassG","shoji","drape","lattice","sky","curtain","lace","scallop","blinds","roll"].includes(b.t) ? {jtex:{phase:phase+b.x,total}} : {})}));
         }
         // ── 면 연결: 이끼 액자·러그를 가로·세로로 딱 맞게 붙이면 하나의 큰 판처럼 그린다 ──
-        const TILE_FAMILY = {skylight:"skylight",mossframe:"moss",rug:"rug",bigrug:"rug",checkrug:"check",striperug:"stripe",runner:"runner",persianrug:"persian",
+        const TILE_FAMILY = {skylight:"skylight",pergola:"roofpiece",wisteriapergola:"roofpiece",glasscanopy:"roofpiece",woodroof:"roofpiece",awning:"roofpiece",latticeceiling:"roofpiece",mossframe:"moss",rug:"rug",bigrug:"rug",checkrug:"check",striperug:"stripe",runner:"runner",persianrug:"persian",
           grassrug:"grass",waverug:"wave",diamondrug:"diamond",steppingstones:"stones",fluffyrug:"fluffy",jute:"jute"};
         const TILE = new Set(Object.keys(TILE_FAMILY));
         // 벽은 (가로 u, 세로 v)를 타일 단위, 바닥은 (x, y)를 반 칸 단위로 본다
@@ -13995,7 +14206,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
         const tileKey = (it) => {
           const D=ITEMS[it.k];
           // 천장 창문은 돌려도 모양이 같아서 방향과 상관없이 잇는다
-          return [TILE_FAMILY[it.k],flOf(it),D.L==="w"?it.side+(it.ws?"2":""):"f"+(it.k==="skylight"?0:(it.rot||0)&3)+"/"+(it.z||0)+"/"+(it.host||0)].join("|");
+          return [TILE_FAMILY[it.k],flOf(it),D.L==="w"?it.side+(it.ws?"2":""):"f"+(it.k==="skylight"||D.roofPiece?0:(it.rot||0)&3)+"/"+(it.z||0)+"/"+(it.host||0)].join("|");
         };
         function tileGroups(items) {
           const byKey=new Map(), info=new Map();
@@ -14063,6 +14274,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
           if(!t)return null;
           if(it.k==="mossframe")return mossJoined(it,t);
           if(it.k==="skylight")return skyJoined(it,t);
+          if(D.roofPiece)return roofPieceModel(it,t,on);
           const L=tileLocal(it,t), G8=8;
           return D.b(on,it).map(b=>b.t?{...b,rtex:{ox:L.xb*G8,oy:L.yb*G8,W:b.w+(L.xb+L.xa)*G8,D:b.d+(L.yb+L.ya)*G8}}:b);
         }
@@ -14142,13 +14354,14 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
           return (typeof D.li === "function" ? D.li(it) : D.li).map(([x0, y0, z, r, c, f, s]) => {
             const x = P.fx ? P.uw - x0 : x0,
               y = P.fy ? P.ud - y0 : y0;
+            const LV = [0.35, 0.65, 1, 1.45, 1.95][((it.lv ?? 3) - 1) | 0] ?? 1;
             return {
               x: P.x + (P.sw ? y : x),
               y: P.y + (P.sw ? x : y),
               z: P.z + z + hLampShift(it),
-              r,
+              r: r * (0.75 + 0.25 * LV),
               f,
-              s,
+              s: s * LV,
               c: it.k === "fairy" ? hex(LIGHT_THEMES[themeKey(it)].c[Math.max(0,FC.indexOf(c))]) : it.lc ? hex(it.lc) : c === "A" ? lerp(A, K.white, 0.15) : c === "M" ? lerp(A, K.warm, 0.5) : hex(c),
             };
           });
@@ -14167,6 +14380,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
             id: new Int32Array(w * h),
             em: new Uint8Array(w * h),
             dep: new Float32Array(w * h),
+            ga: new Uint8Array(w * h),
           };
         }
         function clear(S) {
@@ -14174,12 +14388,17 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
           S.id.fill(0);
           S.em.fill(0);
           S.dep.fill(-1e9);
+          if (S.ga) S.ga.fill(0);
         }
         // 한 픽셀 기록. 유리(b.gl)는 이미 그려진 뒤쪽 색과 섞는다 (텍스처가 [r,g,b,a]를 주면 그 a를 쓴다)
         function wpx(S, b, i, d, n, c, sh, x, y, z) {
           // 돌린 화면에서 그린 점은 빛 계산·마우스용으로 원래 방 좌표와 면 방향으로 되돌려 둔다
           if (b.vr) { const w = vrInv(x, y); x = w[0]; y = w[1]; n = VRN[b.vr][n]; }
           const j = i * 3;
+          // 맑은 유리(통유리 벽): 뒤에 아무것도 없으면 칠하지 않아 바깥이 그대로 보인다. 군데군데 반사 줄만 남긴다
+          let gaV = 0;
+          if (b.gl && b.clear && !S.nrm[i]) { const uu = b.sw ? y : x, po = (((uu - 2) % 32) + 32) % 32, zz = z - b.z0, k = po - zz * 0.42;
+            gaV = (Math.abs(k - 5) < 1.6 || Math.abs(k - 9.5) < 0.7) ? 2 : 1; c = gaV === 2 ? [0.97, 0.99, 1] : [0.8, 0.92, 0.96]; b = { ...b, gl: 0 }; }
           if (b.gl) {
             const a = c.length > 3 ? c[3] : b.gl;
             if (S.nrm[i]) {
@@ -14200,6 +14419,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
             S.em[i] = b.em;
           }
           S.dep[i] = d;
+          if (S.ga) S.ga[i] = gaV;
           S.nrm[i] = n;
           S.id[i] = b.id;
           S.pos[j] = x;
@@ -14339,6 +14559,10 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
         // ── 화면 회전: 90°씩. 그릴 때만 좌표를 돌리고, 빛 계산과 마우스는 원래 방 좌표로 되돌린다 ──
         let VR = 0;
         try { VR = (+localStorage.getItem("miniroom-vr") || 0) & 3; } catch {}
+        // 그림 스타일: illust(벽·바닥 단면을 진한 갈색으로, 집 둘레에 외곽선) · plain(예전 모습)
+        let STYLE = "illust";
+        try { const v = localStorage.getItem("miniroom-style"); if (v === "plain" || v === "illust") STYLE = v; } catch {}
+        const CUT = hex("#6e4c3e"), CUT_HI = hex("#8a6250"), CUT_LINE = hex("#3e2a24");
         // 방 좌표 ↔ 화면용(돌린) 좌표
         function vrPt(x, y) { const X = NX * 16, Y = NY * 16; return VR === 1 ? [Y - y, x] : VR === 2 ? [X - x, Y - y] : VR === 3 ? [y, X - x] : [x, y]; }
         function vrInv(x, y) { const X = NX * 16, Y = NY * 16; return VR === 1 ? [y, Y - x] : VR === 2 ? [X - x, Y - y] : VR === 3 ? [X - y, x] : [x, y]; }
@@ -14385,10 +14609,10 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
         }
 
         // ── 방 껍데기 (바닥·벽) ──
-        const floorT = (x, y, z, f) => (f !== "T" ? K.trim : FLOORS[St.floor].f(Math.floor(x), Math.floor(y), FA, FB));
+        const floorT = (x, y, z, f) => (f !== "T" ? (STYLE === "illust" ? CUT : K.trim) : FLOORS[St.floor].f(Math.floor(x), Math.floor(y), FA, FB));
         const wallTrim = () => WALLS[St.wall].trim === "light" ? lerp(WA, K.white, .64) : lerp(WA, WB, .40);
         const wallT = (x, y, z, f, b) => {
-          if (f !== "F") return wallTrim();
+          if (f !== "F") return STYLE === "illust" ? (f === "T" ? CUT_HI : CUT) : wallTrim();
           const zi = Math.floor(z);
           if (zi >= b.h - 2) return wallTrim();
           // 복층 위쪽은 두 번째 층 바닥 높이부터 같은 마감재를 반복한다.
@@ -14517,7 +14741,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
           for (const h of BAYS) if ((h.W || (h.L ? "L" : "R")) === side && x > h.u0 && x < h.u1 && z > h.z0 && z < h.z1) return null;
           return wallT(x, y, z, f === "B" ? "F" : f, b);
         };
-        function buildRoom() {
+                function buildRoom() {
           ROOM.length = 0;
           const add = (b, P, id, t, wall) => {
             const w = wbox(b, P, null, id, 1);
@@ -14526,7 +14750,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
             if (wall) w.wall = wall;
             ROOM.push(w);
           };
-          const cornerT = (x, y, z, f, b) => (f === "T" ? wallTrim() : wallT(0, y, z, "F", b));
+          const cornerT = (x, y, z, f, b) => (f === "T" ? (STYLE === "illust" ? CUT_HI : wallTrim()) : wallT(0, y, z, "F", b));
           const X = NX * 16,
             Y = NY * 16,
             wh = DUP ? (lv ? WH2 : Z2) : WH;
@@ -14545,10 +14769,30 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
             const wx = b.sw ? b.x0 + y : b.x0 + x, wy = b.sw ? b.y0 + x : b.y0 + y;
             return (inPitPx(wx, wy) || houseWallOpen(b.sw ? (b.x0===0?"L":"E") : (b.y0===0?"R":"S"),x,z)) ? null : (f === "T" ? lerp(wallTrim(), K.white, .15) : wallTrim());
           };
+          const nSk = ROOM.length;
           add(B(0, 0, 0, Y, 1, 3, "#7a4a2a"), { sw: 1, x: 0, y: 0, z: 0 }, -2, skirt, "L");
           add(B(0, 0, 0, X, 1, 3, "#7a4a2a"), { sw: 0, x: 0, y: 0, z: 0 }, -3, skirt, "R");
           add(B(0, 0, 0, Y, 1, 3, "#7a4a2a"), { sw: 1, x: X - 1, y: 0, z: 0 }, -12, skirt, "E");
           add(B(0, 0, 0, X, 1, 3, "#7a4a2a"), { sw: 0, x: 0, y: Y - 1, z: 0 }, -13, skirt, "S");
+          for (let i = nSk; i < ROOM.length; i++) ROOM[i].skirt = 1;
+          if (GROUND === "water" && !DUP) { let r0 = null; try { r0 = hRoom(); } catch {} if (r0 && r0.z === 0) {
+            const xs = [-4], ys = [-4]; for (let x = 28; x < X; x += 32) xs.push(x); xs.push(X + 0.5); for (let y = 28; y < Y; y += 32) ys.push(y); ys.push(Y + 0.5);
+            for (const x of xs) for (const y of ys) if (x === -4 || y === -4 || x === X + 0.5 || y === Y + 0.5) add(B(0, 0, 0, 3.5, 3.5, 22, "#6e4c3e"), { sw: 0, x, y, z: -32 - hLift(r0) }, -1, (x2, y2, z2) => z2 < 4 ? hex("#3f6f7f") : z2 % 7 < 1 ? hex("#5a3d31") : hex("#7a5444"));
+          } }
+          { let lr = null; try { lr = hRoom(); } catch {} const L = DUP ? 0 : hLift(lr);
+            if ((STYLE === "illust" || L > 0) && !DUP) {
+              const th = STYLE === "illust" ? 10 : 4, P = { sw: 0, x: -4, y: -4, z: -th - L }, seam = {};
+              for (const sd of ["L", "R", "E", "S"]) { try { seam[sd] = houseNeighbors(lr, sd).filter((n) => hLift(n.o) === L).map((n) => [n.start, n.end]); } catch {} }
+              // 단 앞면: 위쪽은 바닥판 단면, 그 아래는 이 방 벽지(맨 아래 걸레받이)
+              add(B(0, 0, 0, X + 8, Y + 8, th + L, "#5a3520"), P, -1, (x, y, z, f) => {
+                if (f === "T") { if (x >= 4 && x < X + 4 && y >= 4 && y < Y + 4) return null;
+                  const inS = (k, u) => (seam[k] || []).some(([a0, b0]) => u >= a0 - 0.01 && u < b0 + 0.01);
+                  if ((x < 4 && inS("L", y - 4)) || (x >= X + 4 && inS("E", y - 4)) || (y < 4 && inS("R", x - 4)) || (y >= Y + 4 && inS("S", x - 4))) return null;
+                  return STYLE === "illust" ? CUT_HI : wallTrim(); }
+                if (L > 0 && z < L - 0.01) { const zi = Math.floor(z); if (zi < 3) return zi === 2 ? lerp(wallTrim(), K.white, .15) : wallTrim(); return WALLS[St.wall].f(Math.floor(f === "S" ? y : x), zi + 7, WA, WB); }
+                return STYLE === "illust" ? (z < L + 1.5 ? CUT_LINE : CUT) : K.trim;
+              });
+            } }
           houseGeometry(add);
           if (!DUP) return;
           // 복층은 (u: 열린 가장자리를 따라, v: 벽에서 앞으로) 좌표로 그린 뒤 방향에 맞게 바꿔 넣는다
@@ -15365,6 +15609,11 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
             it.gy = D.groundDoor ? 0 : Math.max(0, Math.min(wallRows(fl) - f.h, it.gy));
             return it;
           }
+          if (D.railHang && !fl) { const r = hRoom(), sides = r ? ["L", "R", "E", "S"].filter((sd) => ["rail", "none"].includes(houseWallType(r, sd)) && !houseNeighbors(r, sd).length) : [];
+            if (sides.length) { const f0 = fpOf(D, { ...it, rot: 0 }), cx = it.gx + f.w / 2, cy = it.gy + f.h / 2, dist = { L: cx, E: NX * 2 - cx, R: cy, S: NY * 2 - cy };
+              const sd = sides.sort((a, b) => dist[a] - dist[b])[0]; it.rot = { S: 0, R: 2, E: 1, L: 3 }[sd]; it.hang = sd;
+              const g = fpOf(D, it); if (sd === "S") it.gy = NY * 2 - g.h; else if (sd === "R") it.gy = 0; else if (sd === "E") it.gx = NX * 2 - g.w; else it.gx = 0;
+              if (sd === "S" || sd === "R") it.gx = Math.round(cx - g.w / 2); else it.gy = Math.round(cy - g.h / 2); Object.assign(f, g); } }
           const dk = fl ? deckH() : houseLamp(D) ? hCeilingBounds(hRoom()) : { x0: 0, x1: NX * 2, y0: 0, y1: NY * 2 };
           it.gx = Math.max(dk.x0, Math.min(dk.x1 - f.w, it.gx));
           it.gy = Math.max(dk.y0, Math.min(dk.y1 - f.h, it.gy));
@@ -15478,7 +15727,8 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
             if (it.gx < dk.x0 || it.gy < dk.y0 || it.gx + f.w > dk.x1 || it.gy + f.h > dk.y1) return { ok: false };
           }
           const F = fp4(it);
-          if (hRoom()?.outdoor && D.L === "c") return {ok:false};
+          if (!fl && D.L !== "w" && D.L !== "c" && D.L !== "r" && hStepRects(hRoom()).some((R) => ov(F, R))) return { ok: false };
+          if (hRoom()?.outdoor && D.L === "c" && !D.roofPiece) return {ok:false};
           if (D.L === "f" && !D.pet && (it.z||0)+HT(it.k)>hHeight(hRoom())+8 && hHeight(hRoom())<72) return {ok:false};
           if (houseLamp(D) && !hCeilingFits(hRoom(),F,ign)) return {ok:false};
           if (houseBlocks(it,F)) return {ok:false};
@@ -15753,7 +16003,8 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
         let S = surf(W, H, OX, OY), CS = surf(W, H, OX, OY);
         S.vr = CS.vr = true;
         // 천장 가구는 별도 깊이 버퍼로 그려 뒤쪽 가구와 바닥을 보존한다.
-        const CEILING_ALPHA = 0.22;
+        const CEILING_ALPHA = 0.1;
+        const cutView = () => { try { return houseView === "cut" && !viewing && !housePassive; } catch { return false; } };
         function ceilingHit(i) {
           return i >= 0 && i < W * H && CS.nrm[i] && CS.id[i] > 0 && CS.dep[i] > S.dep[i] ? CS.id[i] : 0;
         }
@@ -16172,7 +16423,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
           surfCols();
           clear(S);
           clear(CS);
-          const rk = `${NX},${NY},${DUP},${lv},${St.rail},${WH}`;
+          const rk = `${NX},${NY},${DUP},${lv},${St.rail},${WH},${(()=>{try{const r=hRoom();return r?hLift(r)+'/'+JSON.stringify(hStepRuns(r)):''}catch{return ''}})()}`;
           if (rk !== roomKey) {
             roomKey = rk;
             buildRoom();
@@ -16204,7 +16455,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
           // 이어진 꺼진 바닥은 이음매 외곽선을 그리지 않는다
           for (const g of pitGroups()) if (g.length > 1) for (const p of g) joinEdges.set(p.id, "pit" + g[0].id);
           for (const it of St.items) if (vis(it) && !wallHidden(it) && !hPetTrips.has(it)) {
-            const isCeiling = ITEMS[it.k].L === "c";
+            const isCeiling = ITEMS[it.k].L === "c" && !(ITEMS[it.k].roofPiece && !cutView());
             buildBoxes(it, isCeiling ? (mov.has(it.id) ? ceilingLate : ceiling) : (mov.has(it.id) ? late : boxes), it.id);
           }
           for(const [it,trip] of hPetTrips)if(trip.st.low===St.active){const p=hTripPoint(trip,Math.min(1,(TIME-trip.start)/trip.duration)),clone={...it,id:-999999,gx:p.x*2-hRoom().x*2-fpOf(ITEMS[it.k],it).w/2,gy:p.y*2-hRoom().y*2-fpOf(ITEMS[it.k],it).h/2,z:p.z,host:null,rot:trip.st.axis==='x'?(trip.st.sign>0?1:3):(trip.st.sign>0?0:2)};buildBoxes(clone,boxes,-7);}
@@ -16310,10 +16561,19 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
               LS.push(l);
             }
           }
+          { const rr = hRoom(); if (rr) for (const side of ["L", "R", "E", "S"]) { if (houseWallType(rr, side) !== "glass") continue; const g = hGlassGeom(rr, side), Wxx = NX * 16, Wyy = NY * 16, L = side === "L" || side === "R";
+              ws += (g.b - g.a) / 32; const o = 1;
+              WINS.push(side === "L" ? { L: true, u0: g.a, u1: g.b, z0: g.z0, z1: g.z1, o } : side === "R" ? { L: false, u0: g.a, u1: g.b, z0: g.z0, z1: g.z1, o } : side === "E" ? { E: 1, u0: g.a, u1: g.b, z0: g.z0, z1: g.z1, o } : { S: 1, u0: g.a, u1: g.b, z0: g.z0, z1: g.z1, o });
+              const len = g.b - g.a, sx = side === "L" ? 14 : side === "E" ? Wxx - 14 : Wxx / 2, sy = side === "R" ? 14 : side === "S" ? Wyy - 14 : Wyy / 2;
+              LS.push({ x: sx, y: sy, z: (g.z0 + g.z1) / 2, r: 120 + len * 0.6, s: night ? 0.06 : 0.08 + d * 0.3 * wxf, c: lerp(SKY.c, K.white, 0.55), f: 0 }); } }
           houseSharedLights(LS);
           const parts=(hRoom()?.partitions||[]).map(p=>({axis:p.axis,wall:(p.axis==='y'?p.x:p.y)*16+2,a:(p.axis==='y'?p.y:p.x)*16,b:((p.axis==='y'?p.y:p.x)+p.len)*16,h:Math.min(p.h,WH)}));for (const l of LS){l.r2=l.r*l.r;if(parts.length)l.parts=parts;}
+          // 바깥으로 뚫린 가장자리(벽 없음·이웃 없음)와 열린 옆방도 하늘빛을 들인다
+          { const rr = hRoom(); if (rr && !rr.outdoor) for (const sd of ["L", "R", "E", "S"]) { const t = houseWallType(rr, sd), nb = houseNeighbors(rr, sd);
+              if (t === "none" && !nb.length) ws += 1.2; else if (t === "none" && nb.some((n) => n.o.outdoor)) ws += 0.8; else if (t === "none") ws += 0.35; } }
           const OUT = !!hRoom()?.outdoor,
-            A = OUT ? 0.12 + d * 0.68 * (0.72 + 0.28 * wxf) : 0.15 + d * (0.26 + 0.3 * Math.min(1, ws * 0.5)) * (0.62 + 0.38 * wxf) + 0.18 * FLASH * Math.min(1, OUT ? 1 : ws) + (OUT && d < 0.02 ? 0.05 : 0),
+            A = OUT ? 0.12 + d * 0.68 * (0.72 + 0.28 * wxf) : 0.2 + d * (0.32 + 0.3 * Math.min(1, ws * 0.5)) * (0.62 + 0.38 * wxf) + 0.18 * FLASH * Math.min(1, OUT ? 1 : ws) + (OUT && d < 0.02 ? 0.05 : 0),
+            ambRoof = houseBuilding && !viewing ? [0.95,0.91,0.85] : mul(lerp(hex("#5a64b0"), hex("#fff1de"), Math.min(1, d * 1.6)), 0.2 + d * 0.72 * (0.72 + 0.28 * wxf)),
             ambC = houseBuilding && !viewing ? [0.95,0.91,0.85] : mul(OUT ? lerp(hex("#4a5aa8"), hex("#dfeaff"), Math.min(1, d * 1.6)) : lerp(hex("#5a64b0"), hex("#fff4e0"), Math.min(1, d * 1.6)), A);
           let SD,
             sunC,
@@ -16331,6 +16591,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
             sunC = hex("#8fa8ff");
             sunS = wxf > 0.8 ? 0.35 : 0.12;
           }
+          const RPID = new Set(St.items.filter((i) => ITEMS[i.k]?.roofPiece).map((i) => i.id));
           const data = IMG.data;
           let fs = 0,
             fn = 0;
@@ -16388,10 +16649,11 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
                 g *= 1.12;
                 bl *= 1.12;
               } else {
-                let lr = ambC[0],
-                  lg = ambC[1],
-                  lb = ambC[2];
-                for (const L of LS) {
+                const roofPx = id > 0 && RPID.has(id), amb = roofPx ? ambRoof : ambC;
+                let lr = amb[0],
+                  lg = amb[1],
+                  lb = amb[2];
+                if (!roofPx) for (const L of LS) {
                   const dx = L.x - X,
                     dy = L.y - Y,
                     dz = L.z - Z,
@@ -16409,9 +16671,9 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
                 if (sunS > 0) {
                   const nd = n === 1 ? SD[2] : n === 2 ? SD[0] : n === 3 ? SD[1] : n === 4 ? -SD[0] : -SD[1];
                   if (nd > 0) {
-                    if (isOutdoorRoom) {
+                    if (isOutdoorRoom || roofPx) {
                       const openness = n === 1 ? 0.38 : 0.34;
-                      const f = sunS * nd * openness * sunShade(X, Y, Z);
+                      const f = sunS * nd * openness * (roofPx ? 1.4 : sunShade(X, Y, Z));
                       lr += sunC[0] * f;
                       lg += sunC[1] * f;
                       lb += sunC[2] * f;
@@ -16531,7 +16793,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
               }
               if (overlay) {
                 // 연결된 천장 창문은 한 덩어리로 나타나며, 설치 미리보기는 선명하게 유지한다.
-                const a = id === -5 || id === ceilingFocus || (ceilingGroup && joinEdges.get(id) === ceilingGroup) || (id>0&&houseLamp(ITEMS[byId(id)?.k])&&hLoftLowers(hRoom()).length) ? 1 : CEILING_ALPHA;
+                const a = !cutView() ? 1 : id === -5 || id === ceilingFocus || (ceilingGroup && joinEdges.get(id) === ceilingGroup) || (id>0&&houseLamp(ITEMS[byId(id)?.k])&&hLoftLowers(hRoom()).length) ? 1 : CEILING_ALPHA;
                 const under = data[o + 3] / 255, combined = a + under * (1 - a);
                 const k = a / combined;
                 data[o] = Math.min(1, r) * 255 * k + data[o] * (1 - k);
@@ -16542,7 +16804,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
                 data[o] = r >= 1 ? 255 : r * 255;
                 data[o + 1] = g >= 1 ? 255 : g * 255;
                 data[o + 2] = bl >= 1 ? 255 : bl * 255;
-                data[o + 3] = 255;
+                data[o + 3] = S.ga && S.ga[i] ? (S.ga[i] === 2 ? 125 : 58) : 255;
               }
             }
           };
@@ -18484,6 +18746,12 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
             toolRot = (toolRot + 1) % 4;
             dirty = 1;
           }
+          if (it && a === "lv") {
+            snap();
+            it.lv = Math.max(1, Math.min(5, +c || 3));
+            if (!it.on) it.on = true;
+            save();
+          }
           if (it && a === "tog") {
             snap();
             it.on = !it.on;
@@ -18686,7 +18954,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
             bar.innerHTML = `<div class="r1"><span>놓는 중 <b>${ITEMS[tool].n}</b></span><span class="sp"></span>${ITEMS[tool].L === "w" || ITEMS[tool].pet ? "" : '<button data-a="trot">돌리기</button>'}<button data-a="stop">그만 놓기</button></div><span class="hint">클릭: 놓기 · Shift+클릭: 연속 놓기</span>`;
           else if (it) {
             const D = ITEMS[it.k];
-            bar.innerHTML = `<div class="r1"><b>${D.n}</b><span class="sp"></span>${D.tog ? `<button data-a="tog" class="${it.on ? "" : "hot"}">${togLabel(D, it.on)}</button>` : ""}${D.L !== "w" && !D.pet && !D.pit ? '<button data-a="rot">돌리기</button>' : ""}${D.mir ? '<button data-a="mir">방향 바꾸기</button>' : ""}${D.ins ? '<button data-a="play">♪ 연주</button>' : ""}<button data-a="del">치우기</button><button data-a="deselect">선택 해제</button></div>${D.win ? `<div class="cols seg"><span>창틀</span>${["없음", "얇게", "넓게"].map((n, i) => `<button data-a="sill" data-c="${i}" aria-pressed="${(it.sill ?? 2) === i}">${n}</button>`).join("")}</div>` : ""}${D.pit ? pitControls(it) : ""}${it.k === "musicstand" ? standControls(it) : ""}${D.L === "r" || D.rs || D.deck || D.pit ? `<div class="cols sz"><span>크기</span><button data-a="rw-" aria-label="가로 줄이기">−</button><b>${D.rs ? "너비" : "가로"} ${it.rw || D.w}</b><button data-a="rw+" aria-label="가로 늘리기">+</button>${D.L === "r" || D.deck || D.pit ? `<span class="gap"></span><button data-a="rd-" aria-label="세로 줄이기">−</button><b>세로 ${it.rd || D.d}</b><button data-a="rd+" aria-label="세로 늘리기">+</button>` : ""}</div>` : ""}${
+            bar.innerHTML = `<div class="r1"><b>${D.n}</b><span class="sp"></span>${D.tog ? `<button data-a="tog" class="${it.on ? "" : "hot"}">${togLabel(D, it.on)}</button>` : ""}${D.L !== "w" && !D.pet && !D.pit ? '<button data-a="rot">돌리기</button>' : ""}${D.mir ? '<button data-a="mir">방향 바꾸기</button>' : ""}${D.ins ? '<button data-a="play">♪ 연주</button>' : ""}<button data-a="del">치우기</button><button data-a="deselect">선택 해제</button></div>${D.li && D.tog ? `<div class="cols seg"><span>빛 세기</span>${[1, 2, 3, 4, 5].map((n) => `<button data-a="lv" data-c="${n}" aria-pressed="${(it.lv ?? 3) === n}">${["아주 은은", "은은", "보통", "밝게", "아주 밝게"][n - 1]}</button>`).join("")}</div>` : ""}${D.win ? `<div class="cols seg"><span>창틀</span>${["없음", "얇게", "넓게"].map((n, i) => `<button data-a="sill" data-c="${i}" aria-pressed="${(it.sill ?? 2) === i}">${n}</button>`).join("")}</div>` : ""}${D.pit ? pitControls(it) : ""}${it.k === "musicstand" ? standControls(it) : ""}${D.L === "r" || D.rs || D.deck || D.pit ? `<div class="cols sz"><span>크기</span><button data-a="rw-" aria-label="가로 줄이기">−</button><b>${D.rs ? "너비" : "가로"} ${it.rw || D.w}</b><button data-a="rw+" aria-label="가로 늘리기">+</button>${D.L === "r" || D.deck || D.pit ? `<span class="gap"></span><button data-a="rd-" aria-label="세로 줄이기">−</button><b>세로 ${it.rd || D.d}</b><button data-a="rd+" aria-label="세로 늘리기">+</button>` : ""}</div>` : ""}${
               D.pet
                 ? `${Object.hasOwn(PET_SIZE,it.k) ? `<div class="cols seg"><span>크기</span>${["작게","보통","크게"].map((n,i)=>`<button data-a="petSize" data-c="${i}" aria-pressed="${petSizeIndex(it)===i}">${n}</button>`).join("")}</div>` : ""}<div class="cols"><span>${D.pet === "robot" ? "색" : "무늬"}</span>${Object.entries(PATS[D.pet])
                     .map(
@@ -19108,7 +19376,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
           let count=0;
           for (const k of [...new Set([...CATALOG_ORDER, ...Object.keys(ITEMS)])]) {
             const D = ITEMS[k];
-            if (!D || (searching ? !catalogMatch(D.n,query) : D.c !== cat)) continue;
+            if (!D || D.c === "숨김" || (searching ? !catalogMatch(D.n,query) : D.c !== cat)) continue;
             count++;
             if(catalogButtons.has(k)){const b=catalogButtons.get(k);b.setAttribute('aria-pressed',k===tool);box.appendChild(b);continue;}
             const b = document.createElement("button");
@@ -19509,8 +19777,11 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
           zoom = 1,
           editBaseScale = null;
         const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4];
+        let lastFitKey='';
         function fitCanvas(resetFit=false) {
           const dw=houseMap?.w||W, dh=houseMap?.h||H;
+          // 집 크기가 바뀌었는데 확대하지 않은 상태라면 화면에 다시 맞춘다 (방을 붙여도 잘리지 않게)
+          { const key=dw+'x'+dh; if(!viewing&&lastFitKey&&key!==lastFitKey&&Math.abs(zoom-1)<1e-6)resetFit=true; lastFitKey=key; }
           const cs=getComputedStyle(fr), dpr=window.devicePixelRatio||1;
           const avail=Math.max(1,fr.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight));
           const maxH=Math.max(1,fr.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom));
@@ -19793,7 +20064,18 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
         const hCopy=o=>JSON.parse(JSON.stringify(o));
         const hLevel=r=>Math.round(r.z/76)+1;
         const hHeight=r=>r?.height||72;
-        function hWorldZ(r){if(!r)return 0;let z=0;for(let l=1;l<hLevel(r);l++){const a=St.rooms.filter(o=>hLevel(o)===l);z+=Math.max(48,...a.map(hHeight))+4;}return z;}
+        // 단 계단: 같은 층·더 높은 옆방과 열린 벽(없음·아치)으로 맞닿은 구간 (px). 한 단 8px
+        const hStepRuns=r=>{if(!r||!St.rooms)return [];const out=[];
+          for(const o of St.rooms){if(o.id===r.id||o.z!==r.z||hLift(o)<=hLift(r))continue;let side=null;
+            if(o.y+o.ny===r.y)side='R';else if(o.y===r.y+r.ny)side='S';else if(o.x+o.nx===r.x)side='L';else if(o.x===r.x+r.nx)side='E';if(!side)continue;
+            const vert=side==='L'||side==='E',a0=vert?Math.max(r.y,o.y)-r.y:Math.max(r.x,o.x)-r.x,b0=vert?Math.min(r.y+r.ny,o.y+o.ny)-r.y:Math.min(r.x+r.nx,o.x+o.nx)-r.x;if(b0<=a0)continue;
+            const t=houseWallType(r,side);if(!['none','arch','square','partial','low'].includes(t))continue;
+            const dl=hLift(o)-hLift(r),n=Math.ceil(dl/8);
+            if(t==='none')out.push({side,a:a0*16,b:b0*16,n,dl});else for(const op of hOpening(r,side))out.push({side,a:Math.max(a0*16,op.a),b:Math.min(b0*16,op.b),n,dl});}
+          return out.filter(s=>s.b-s.a>=8);};
+        const hStepRects=r=>{const X=r.nx*2,Y=r.ny*2;return hStepRuns(r).map(s=>s.side==='R'?{x0:Math.floor(s.a/8),x1:Math.ceil(s.b/8),y0:0,y1:s.n}:s.side==='S'?{x0:Math.floor(s.a/8),x1:Math.ceil(s.b/8),y0:Y-s.n,y1:Y}:s.side==='L'?{x0:0,x1:s.n,y0:Math.floor(s.a/8),y1:Math.ceil(s.b/8)}:{x0:X-s.n,x1:X,y0:Math.floor(s.a/8),y1:Math.ceil(s.b/8)});};
+        const hLift=r=>Math.max(0,Math.min(48,(r&&r.lift)||0));
+        function hWorldZ(r){if(!r)return 0;let z=0;for(let l=1;l<hLevel(r);l++){const a=St.rooms.filter(o=>hLevel(o)===l);z+=Math.max(48,...a.map(o=>hHeight(o)+hLift(o)))+4;}return z+hLift(r);}
         const hRise=s=>hWorldZ(St.rooms.find(r=>r.id===s.up))-hWorldZ(St.rooms.find(r=>r.id===s.low));
         const hLampShift=(it,r=hRoom())=>houseLamp(ITEMS[it.k])?hHeight(r)-72-(it.drop||0):0;
         const hHang=it=>['pendant','chandelier','plantchandelier','paperlantern','discoball'].includes(it.k);
@@ -19810,7 +20092,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
               root.items=root.items.filter(i=>!i.fl);St.rooms.push(upper);St.nextRoom=3;
             }
           }
-          for(const r of St.rooms){r.walls ||= {};r.open ||= {};r.partitions ||= [];r.items ||= [];r.nid=Math.max(r.nid||1,...r.items.map(i=>i.id+1),1);}
+          for(const r of St.rooms){r.walls ||= {};r.open ||= {};r.partitions ||= [];r.items ||= [];r.items=r.items.filter(i=>i&&ITEMS[i.k]);r.nid=Math.max(r.nid||1,...r.items.map(i=>i.id+1),1);}
           houseRestore(hRoom()||St.rooms[0]);
         }
         const hRect=r=>({x0:r.x,x1:r.x+r.nx,y0:r.y,y1:r.y+r.ny});
@@ -19858,7 +20140,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
         }
         function hLampCenter(r){const lows=hLoftLowers(r);return lows.sort((a,b)=>b.nx*b.ny-a.nx*a.ny||a.id-b.id)[0]||r;}
         // 같은 복층의 실제 광원 위치를 다른 층 좌표로 변환한다. 중간 바닥을 통과하는 광선은 차단한다.
-        function hPortalPass(r,side){const type=houseWallType(r,side);if(type==='none')return ()=>true;if(type==='low'||type==='window')return (u,z)=>hWallPass(r,side,u,z);if(type==='wall'||type==='rail')return ()=>false;if(type==='partial'){const p=hPartial(r,side);return (u,z)=>u<p.a||u>=p.b||z>=p.h;}const openings=hOpening(r,side);return (u,z)=>openings.some(o=>{if(u<=o.a||u>=o.b||z<0)return false;const rad=Math.min((o.b-o.a)/2,16),c=(o.a+o.b)/2;return z<(o.type==='square'?o.h:o.h-rad+Math.sqrt(Math.max(0,1-((u-c)/((o.b-o.a)/2))**2))*rad);});}
+        function hPortalPass(r,side){const type=houseWallType(r,side);if(type==='none')return ()=>true;if(type==='low'||type==='window'||type==='glass')return (u,z)=>hWallPass(r,side,u,z);if(type==='wall'||type==='rail')return ()=>false;if(type==='partial'){const p=hPartial(r,side);return (u,z)=>u<p.a||u>=p.b||z>=p.h;}const openings=hOpening(r,side);return (u,z)=>openings.some(o=>{if(u<=o.a||u>=o.b||z<0)return false;const rad=Math.min((o.b-o.a)/2,16),c=(o.a+o.b)/2;return z<(o.type==='square'?o.h:o.h-rad+Math.sqrt(Math.max(0,1-((u-c)/((o.b-o.a)/2))**2))*rad);});}
         function houseSharedLights(LS){
           const dest=hRoom();if(!dest)return;
           for(const src of St.rooms){if(src.id===dest.id)continue;const dz=hWorldZ(src)-hWorldZ(dest),dx=(src.x-dest.x)*16,dy=(src.y-dest.y)*16;
@@ -19889,8 +20171,8 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
         function houseWallHidden(side){const r=hRoom();if(!r)return false;return [...side].some(c=>['none','rail'].includes(houseWallType(r,c)));}
         function hOpening(r,side){const mk=r.id+side;if(hMemo?.open?.has(mk))return hMemo.open.get(mk);const type=houseWallType(r,side);if(!['arch','square'].includes(type)){if(hMemo)hMemo.open.set(mk,[]);return [];}let spans=houseNeighbors(r,side);if(!spans.length)spans=[{start:0,end:(side==='L'||side==='E'?r.ny:r.nx)*16}];const result=spans.map(({start,end})=>{const cfg=r.open?.[side]||{}, width=Math.max(8,Math.min((cfg.w||3)*16,end-start-4)), c=hClamp((start+end)/2+(cfg.offset||0)*8,start+width/2+2,end-width/2-2);return {a:c-width/2,b:c+width/2,h:Math.min(hHeight(r)-4,(cfg.h||3)*16),type};});if(hMemo)hMemo.open.set(mk,result);return result;}
         function hPartial(r,side){const len=(side==='L'||side==='E'?r.ny:r.nx)*16,cfg=r.open?.[side]||{},w=Math.min(len,(cfg.w||3)*16),a=hClamp((len-w)/2+(cfg.offset||0)*8,0,len-w);return {a,b:a+w,h:Math.min(hHeight(r),(cfg.h||3)*16)};}
-        function hWallPass(r,side,u,z){const type=houseWallType(r,side);if(type==='none')return true;if(type==='low')return z>=hLowH(r,side);if(type==='window'){const g=hWinGeom(r,side);return u>g.a&&u<g.b&&z>g.z0&&z<g.z1&&!g.bar(u)&&!g.tr(z);}if(type==='rail')return false;if(type==='partial'){const p=hPartial(r,side);return u<p.a||u>=p.b||z>=p.h;}return hOpening(r,side).some(o=>{if(u<=o.a||u>=o.b||z<0)return false;const rad=Math.min((o.b-o.a)/2,16), c=(o.a+o.b)/2;return z<(o.type==='square'?o.h:o.h-rad+Math.sqrt(Math.max(0,1-Math.pow((u-c)/((o.b-o.a)/2),2)))*rad);});}
-        function houseWallOpen(side,u,z){const r=hRoom();if(!r)return false;if(['partial','low','window'].includes(houseWallType(r,side)))return hWallPass(r,side,u,z);return hOpening(r,side).some(o=>{if(u<=o.a||u>=o.b||z<0)return false;const rad=Math.min((o.b-o.a)/2,16), c=(o.a+o.b)/2;return z<(o.type==='square'?o.h:o.h-rad+Math.sqrt(Math.max(0,1-Math.pow((u-c)/((o.b-o.a)/2),2)))*rad);});}
+        function hWallPass(r,side,u,z){const type=houseWallType(r,side);if(type==='none')return true;if(type==='glass'){const g=hGlassGeom(r,side);return u>g.a&&u<g.b&&z>=g.z0&&z<g.z1&&!g.bar(u)&&!g.tr(z);}if(type==='low')return z>=hLowH(r,side);if(type==='window'){const g=hWinGeom(r,side);return u>g.a&&u<g.b&&z>g.z0&&z<g.z1&&!g.bar(u)&&!g.tr(z);}if(type==='rail')return false;if(type==='partial'){const p=hPartial(r,side);return u<p.a||u>=p.b||z>=p.h;}return hOpening(r,side).some(o=>{if(u<=o.a||u>=o.b||z<0)return false;const rad=Math.min((o.b-o.a)/2,16), c=(o.a+o.b)/2;return z<(o.type==='square'?o.h:o.h-rad+Math.sqrt(Math.max(0,1-Math.pow((u-c)/((o.b-o.a)/2),2)))*rad);});}
+        function houseWallOpen(side,u,z){const r=hRoom();if(!r)return false;if(['partial','low','window','glass'].includes(houseWallType(r,side)))return hWallPass(r,side,u,z);return hOpening(r,side).some(o=>{if(u<=o.a||u>=o.b||z<0)return false;const rad=Math.min((o.b-o.a)/2,16), c=(o.a+o.b)/2;return z<(o.type==='square'?o.h:o.h-rad+Math.sqrt(Math.max(0,1-Math.pow((u-c)/((o.b-o.a)/2),2)))*rad);});}
         // 위층과 아래층의 겹치는 면을 기준으로 자동 계단과 바닥 개구부를 계산한다.
         const hStairEqual=(a,b)=>!!a&&!!b&&['low','up','x','y','w','d','axis','sign','hole','edge'].every(k=>a[k]===b[k]);
         function hStairOptions(low,up){
@@ -19900,7 +20182,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
           const add=(x,y,w,d,axis,sign,hole,edge)=>out.push({low:low.id,up:up.id,x,y,w,d,axis,sign,hole,edge});
           for(const [axis,sign,edge,bound,space] of [['y',-1,'S',b.y1,a.y1-b.y1],['x',-1,'E',b.x1,a.x1-b.x1],['y',1,'R',b.y0,b.y0-a.y0],['x',1,'L',b.x0,b.x0-a.x0]]){
             if(space<2||!['rail','none'].includes(houseWallType(up,edge)))continue;
-            const start=axis==='y'?x0:y0,end=axis==='y'?x1:y1,width=Math.min(up.stairWidth||2,end-start),run=Math.min(4,space);
+            const start=axis==='y'?x0:y0,end=axis==='y'?x1:y1,width=Math.min(up.stairWidth||2,end-start),run=Math.min(up.stairRun||4,space);
             for(let t=start;t+width<=end;t++){
               const base=sign<0?bound:bound-run;
               if(axis==='y')add(t,base,width,run,axis,sign,false,edge);else add(base,t,run,width,axis,sign,false,edge);
@@ -19908,7 +20190,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
           }
           // Upper floor cut-out. Keep a landing inside the upper room at the ascending end.
           for(const axis of ['x','y'])for(const sign of [-1,1]){
-            const width=Math.min(up.stairWidth||2,axis==='y'?x1-x0:y1-y0),run=Math.min(4,(axis==='y'?y1-y0:x1-x0)-1);
+            const width=Math.min(up.stairWidth||2,axis==='y'?x1-x0:y1-y0),run=Math.min(up.stairRun||4,(axis==='y'?y1-y0:x1-x0)-1);
             if(run<2||width<1)continue;
             const w=axis==='y'?width:run,d=axis==='y'?run:width;
             for(let y=y0;y+d<=y1;y++)for(let x=x0;x+w<=x1;x++){
@@ -19924,7 +20206,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
           return hStairOptions(low,up).find(s=>hStairEqual(s,wanted))||automatic;
         }
         function hStairs(){if(hMemo?.stairs)return hMemo.stairs;const all=[];if(!St.rooms)return all;
-          for(const up of St.rooms){if(!up.z)continue;const low=St.rooms.find(o=>o.z===up.z-76&&hOverlap(o,up));if(!low)continue;
+          for(const up of St.rooms){if(!up.z||up.noStair)continue;const low=St.rooms.find(o=>o.z===up.z-76&&hOverlap(o,up));if(!low)continue;
             const a=hRect(low),b=hRect(up), x0=Math.max(a.x0,b.x0),x1=Math.min(a.x1,b.x1),y0=Math.max(a.y0,b.y0),y1=Math.min(a.y1,b.y1);
             if(x1-x0<1||y1-y0<1)continue;
             let x,y,w,d,axis,sign,hole=false,edge;
@@ -19940,9 +20222,14 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
           if(['f','r'].includes(D.L)&&(r.partitions||[]).some(p=>ov(F,hPartRect(p))))return true;return ['f','r'].includes(D.L)&&hStairs().some(s=>(s.low===r.id||s.up===r.id&&s.hole)&&ov(F,hLocal(s,r)));}
         function houseGeometry(add){const r=hRoom();if(!r)return;const P={sw:0,x:0,y:0,z:0}, stairs=hStairs(), X=r.nx*16,Y=r.ny*16;
           const put=(x,y,z,w,d,h,c,id=-7,t,o)=>{if(w>0&&d>0&&h>0)add(B(x,y,z,w,d,h,c,o),P,id,t);};
+          // 같은 층에서 더 높은 옆방으로 열린 벽이면, 이 방 쪽에 넓은 단 계단을 깐다
+          for(const st of hStepRuns(r)){const n=st.n,dl=st.dl;for(let i=0;i<n;i++){const hh=dl*(n-i)/n,o=i*8;
+            const RIS=hex('#efe6d8'),RIS2=hex('#e3d8c6'),tex=(u,v,z,f)=>f==='T'?FLOORS[St.floor].f(Math.floor(u+(st.side==='R'||st.side==='S'?st.a:0)),Math.floor(v),FA,FB):(z>hh-1.2?lerp(RIS,K.white,.5):z<hh-dl/n+0.8?RIS2:RIS);
+            if(st.side==='R')put(st.a,o,0,st.b-st.a,8,hh,'#c98d55',-1,tex);else if(st.side==='S')put(st.a,Y-o-8,0,st.b-st.a,8,hh,'#c98d55',-1,tex);
+            else if(st.side==='L')put(o,st.a,0,8,st.b-st.a,hh,'#c98d55',-1,tex);else put(X-o-8,st.a,0,8,st.b-st.a,hh,'#c98d55',-1,tex);}}
           for(const p of r.partitions||[]){const x=p.x*16,y=p.y*16,w=p.axis==='x'?p.len*16:4,d=p.axis==='y'?p.len*16:4;put(x,y,0,w,d,Math.min(p.h,hHeight(r)),'#e9d7c3',-2000-p.id,(u,v,z,f,b)=>WALLS[St.wall].f(Math.floor(p.axis==='x'?u:v),Math.floor(z),WA,WB));put(x,y,Math.min(p.h,hHeight(r))-1,w,d,1,'#c8ab8c',-2000-p.id);}
 
-          for(const s of stairs.filter(s=>s.low===r.id)){const x=(s.x-r.x)*16,y=(s.y-r.y)*16,w=s.w*16,d=s.d*16, n=16,run=s.axis==='y'?d:w,step=run/n,up=St.rooms.find(o=>o.id===s.up),style=up.stairStyle||'straight',material=up.stairMaterial||'wood',colors=({wood:['#8a5530','#c98d55','#f4efe6'],white:['#aaa6a1','#eee6d9','#f4efe6'],dark:['#393638','#75696a','#49434a']})[material]||['#8a5530','#c98d55','#f4efe6'];
+          for(const s of stairs.filter(s=>s.low===r.id)){const x=(s.x-r.x)*16,y=(s.y-r.y)*16,w=s.w*16,d=s.d*16, n=16,run=s.axis==='y'?d:w,step=run/n,up=St.rooms.find(o=>o.id===s.up),style=['straight','floating','ladder'].includes(up.stairStyle)?up.stairStyle:'straight',material=up.stairMaterial||'wood',colors=({wood:['#8a5530','#c98d55','#f4efe6'],white:['#aaa6a1','#eee6d9','#f4efe6'],dark:['#393638','#75696a','#49434a']})[material]||['#8a5530','#c98d55','#f4efe6'];
             // ── 계단 (새로 그림): 꽉 찬 붙박이 계단 + 디딤판 + 난간 ──
             {
               const rise=hRise(s),ax=s.axis==='y',sign=s.sign,across=ax?w:d,along=ax?d:w,ID=-1000-s.up;
@@ -19959,41 +20246,19 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
                 if(bal)for(let q=Math.min(q0,q1)+2;q<Math.max(q0,q1)-1;q+=5){const t=(q-q0)/(q1-q0),z=z0+(z1-z0)*t;box(u+0.2,vAt(q)-(sign<0?1:0),z,1,1,11,M.post);}
                 const zb=z0;box(u-0.4,vAt(q0)-(sign<0?2.2:0),zb,2.2,2.2,15,M.post);box(u-0.8,vAt(q0)-(sign<0?3:-0.8)+(sign<0?0:-0.8),zb+15,3,3,1.6,M.rail);
               };
-              if(style==='ladder'){
+              const N=Math.max(6,Math.round(rise/4.8)),SQ=along/N;
+if(style==='floating'){
+                // 떠 있는 계단: 벽 쪽(u=0)에 박힌 두꺼운 디딤판만, 바깥은 유리 난간
+                for(let i=0;i<N;i++){const z=(i+1)*rise/N,v0=Math.min(vAt(i*SQ),vAt((i+1)*SQ));
+                  box(0,v0,z-2.4,across,SQ+0.2,2.4,M.tread);box(0,sign<0?v0+SQ-0.6:v0-0.4,z-2.4,across,0.8,2.4,M.nose);
+                  ax?put(x+across-1,y+v0,z,0.8,SQ+0.2,12,'#bfe8e2',ID,null,{gl:0.3}):put(x+v0,y+across-1,z,SQ+0.2,0.8,12,'#bfe8e2',ID,null,{gl:0.3});
+                  box(across-1.2,v0,z+11.6,1.4,SQ+0.2,1.2,M.rail);}
+              }else if(style==='ladder'){
                 const q0=along-6,uL=across*.2,uR=across*.8-2,v=vAt(q0)-(sign<0?2:0);
                 box(uL,v,0,2,2,rise+6,M.post);box(uR,v,0,2,2,rise+6,M.post);
                 for(let i=1;i<=13;i++)box(uL+2,v+0.4,i*rise/13-1,uR-uL-2,1.2,1.4,M.tread);
-              }else if(style==='spiral'){
-                // 가운데 기둥에 부채꼴 디딤판이 한 바퀴 빙 돌아 올라간다 (윗단은 위층 바닥 높이)
-                const rad=Math.min(across,along)/2-1,cx=across/2,cv=sign<0?rad+1:along-rad-1,N=20,sweep=Math.PI*2*0.95,
-                  end=ax?(sign<0?-Math.PI/2:Math.PI/2):(sign<0?Math.PI:0),ang=(i)=>end-(N-i)*sweep/N,da=sweep/N;
-                box(cx-2,cv-2,0,4,4,rise+14,M.post);box(cx-3,cv-3,rise+14,6,6,1.6,M.rail);
-                for(let i=1;i<=N;i++){const a0=ang(i),z=i*rise/N;
-                  for(let k=0;k<3;k++){const aa=a0-da*(k/3);for(let rr=3;rr<=rad;rr+=2.2){const su=cx+Math.cos(aa)*rr,sv=cv+Math.sin(aa)*rr,edge=rr>rad-2.3;box(su-1.3,sv-1.3,z-1.8,2.6,2.6,1.8,edge?M.nose:M.tread);}}
-                  const ou=cx+Math.cos(a0)*rad,ov=cv+Math.sin(a0)*rad;box(ou-0.5,ov-0.5,z,1,1,11,M.post);
-                  for(let j=0;j<4;j++){const aa=a0+da*j/4,zz=z+(rise/N)*j/4+11;if(i===N&&j>0)break;box(cx+Math.cos(aa)*rad-0.8,cv+Math.sin(aa)*rad-0.8,zz,1.6,1.6,1.4,M.rail);}}
-                // 다 올라온 자리에서 위층으로 이어지는 짧은 디딤판
-                { const v0=sign<0?0:Math.max(0,cv+rad-2),vd=sign<0?Math.min(along,cv-rad+2):along-v0; box(0,v0,rise-1.8,across,Math.max(2,vd),1.8,M.tread); }
-              }else if(style==='corner'){
-                // ㄷ자(되돌아 오르는) 계단: 한쪽 줄로 올라가 끝의 층계참에서 돌아서, 옆줄로 위층까지
-                const half=across/2,L=Math.min(16,along*0.28),zL=rise/2,n1=8,n2=8,r1=(along-L)/n1;
-                for(let i=0;i<n1;i++){const qa=along-(i+1)*r1,qb=along-i*r1,z=(i+1)*zL/(n1+1),v0=Math.min(vAt(qa),vAt(qb));
-                  box(0,v0,Math.max(0,z-TH),half,r1,Math.min(TH,z),M.body,riser);box(0,v0,z-1.4,half,r1,1.4,M.tread);}
-                { const v0=Math.min(vAt(0),vAt(L)),pv=sign<0?v0+L-2.2:v0+0.2; box(0,v0,zL-TH,across,L,TH,M.body,riser); box(0,v0,zL-1.4,across,L,1.4,M.tread);
-                  box(0.2,pv,0,2,2,zL-TH,M.post); box(across-2.2,pv,0,2,2,zL-TH,M.post); }
-                const r2=(along-L)/n2;for(let i=0;i<n2;i++){const q=L+i*r2;step(half,half,q,q+r2,zL+(i+1)*(rise-zL)/n2);}
-                rail(across-1.6,L,along,zL,rise,true);rail(0.2,along,L,0,zL,true);
-              }else if(style==='y'){
-                // 갈라지는 계단: 가운데 한 줄로 올라가 층계참에서 돌아서, 양옆 두 줄로 나뉘어 위층까지
-                const L=Math.min(14,along*0.25),zL=rise*0.45,cw=across*0.4,cu=(across-cw)/2,lw=across*0.3,n1=8,n2=9,r1=(along-L)/n1,r2=(along-L)/n2;
-                for(let i=0;i<n1;i++){const qa=along-(i+1)*r1,v0=Math.min(vAt(qa),vAt(qa+r1)),z=(i+1)*zL/(n1+1);
-                  box(cu,v0,Math.max(0,z-TH),cw,r1,Math.min(TH,z),M.body,riser);box(cu,v0,z-1.4,cw,r1,1.4,M.tread);}
-                { const v0=Math.min(vAt(0),vAt(L)),pv=sign<0?v0+L-2.2:v0+0.2; box(0,v0,zL-TH,across,L,TH,M.body,riser); box(0,v0,zL-1.4,across,L,1.4,M.tread);
-                  box(0.2,pv,0,2,2,zL-TH,M.post); box(across-2.2,pv,0,2,2,zL-TH,M.post); }
-                for(const su of [0,across-lw])for(let i=0;i<n2;i++){const q=L+i*r2;step(su,lw,q,q+r2,zL+(i+1)*(rise-zL)/n2);}
-                rail(0.2,L,along,zL,rise,true);rail(across-1.6,L,along,zL,rise,true);rail(cu-0.2,along,L,0,zL,false);rail(cu+cw-1.4,along,L,0,zL,false);
               }else{
-                const n=16,sq=along/n;for(let i=0;i<n;i++)step(0,across,i*sq,(i+1)*sq,(i+1)*rise/n);
+                const n=Math.max(6,Math.round(rise/4.8)),sq=along/n;for(let i=0;i<n;i++)step(0,across,i*sq,(i+1)*sq,(i+1)*rise/n);
                 { const q=along*0.55,z=rise*0.55-TH; box(1,vAt(q)-1,0,2,2,z,M.post); box(across-3,vAt(q)-1,0,2,2,z,M.post); }
                 rail(across-1.6,0,along,0,rise,true);
               }
@@ -20007,6 +20272,10 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
             const rp=(u,v,z,w,d,h,c,id,t,o)=>put(u,v,z,w,d,h,c,id,t,o), vp=(u,v,z,w,d,h,c,id,t,o)=>put(v,u,z,d,w,h,c,id,t,o);
             if(st.axis==='y'){railRun(vp,r.rail||'white',y,y+d,x,0);railRun(vp,r.rail||'white',y,y+d,x+w-1.4,0);railRun(rp,r.rail||'white',x,x+w,st.sign<0?y+d-1.4:y,0);}else{railRun(rp,r.rail||'white',x,x+w,y,0);railRun(rp,r.rail||'white',x,x+w,y+d-1.4,0);railRun(vp,r.rail||'white',y,y+d,st.sign<0?x+w-1.4:x,0);}
           }
+          // 통유리 벽: 뚫린 창 자리에 얇은 유리판을 끼운다
+          for(const side of ['L','R','E','S']){if(houseWallType(r,side)!=='glass')continue;const g=hGlassGeom(r,side),hh=g.z1-g.z0;
+            const P2={sw:side==='L'||side==='E'?1:0,x:side==='L'?-2.5:side==='E'?X+1.5:g.a,y:side==='R'?-2.5:side==='S'?Y+1.5:g.a,z:g.z0};
+            add(B(0,0,0,g.b-g.a,1,hh,'#cdeeee',{gl:0.24}),P2,-7,null,side);if(ROOM.length)ROOM[ROOM.length-1].clear=1;}
           // 아치의 밝은 테두리. 기존 벽의 텍스처를 뚫어 실제 뒷방이 보인다.
           for(const side of ['L','R','E','S']){if(!wallVis(side))continue;const vertical=side==='L'||side==='E',v=side==='L'||side==='R'?0:(vertical?X:Y)-1;
             const p=(u,z,w,h)=>vertical?put(v,u,z,1,w,h,'#c9ae90',-7):put(u,v,z,w,1,h,'#c9ae90',-7);
@@ -20022,12 +20291,12 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
           const pts=corners(r),rx=Math.min(...pts.map(p=>p[0])),ry=Math.min(...pts.map(p=>p[1]));
           const ext=[r,...hLoftLowers(r)].flatMap(corners),px=ext.map(p=>p[0]-p[1]),py=ext.map(p=>(p[0]+p[1])/2);
           const z=hWorldZ(r), top=Math.max(hHeight(r),...hStairs().filter(s=>s.low===r.id).map(hRise)), under=hLoftLowers(r).length?64:0,x=Math.min(...px)-8,y=Math.min(...py)-top-20-z;
-          const w=Math.max(...px)+8-x,h=Math.max(...py)+8+under-z-y;
+          const w=Math.max(...px)+8-x,h=Math.max(...py)+(GROUND==='water'&&!r.z?40:16)+hLift(r)+under-z-y;
           return {x,y,w,h,ox:rx-ry-x,oy:(rx+ry)/2-z-y,depth:rx+ry+z};
         }
         function houseLayout(){
           const show=houseBuilding&&!viewing||(viewing||houseView!=='one'||St.rooms?.length===1);houseStack.classList.toggle('composite',!!show);houseMap=null;if(!show)return;
-          const a=St.rooms.map(r=>[r.id,hMetrics(r)]), HP=64,x=Math.min(...a.map(([id,m])=>m.x))-HP,y=Math.min(...a.map(([id,m])=>m.y))-HP*.6,w=Math.ceil(Math.max(...a.map(([id,m])=>m.x+m.w))-x+HP),h=Math.ceil(Math.max(...a.map(([id,m])=>m.y+m.h))-y+HP);
+          const a=St.rooms.map(r=>[r.id,hMetrics(r)]), HP=GROUND==='water'?104:64,x=Math.min(...a.map(([id,m])=>m.x))-HP,y=Math.min(...a.map(([id,m])=>m.y))-HP*.6,w=Math.ceil(Math.max(...a.map(([id,m])=>m.x+m.w))-x+HP),h=Math.ceil(Math.max(...a.map(([id,m])=>m.y+m.h))-y+HP);
           houseMap={w,h,offsets:new Map(a.map(([id,m])=>[id,{...m,x:Math.round(m.x-x),y:Math.round(m.y-y)}])),owners:new Int32Array(w*h),walls:new Int8Array(w*h),stairs:new Int32Array(w*h),parts:new Int32Array(w*h)};houseCanvas.width=w;houseCanvas.height=h;
         }
         function hSnapshot(){const data=ctx.getImageData(0,0,W,H).data, depth=new Float32Array(S.dep);for(let i=0;i<depth.length;i++)if(CS.nrm[i]&&(!S.nrm[i]||CS.dep[i]>S.dep[i]))depth[i]=CS.dep[i];return {w:W,h:H,data,depth,ids:new Int32Array(S.id)};}
@@ -20037,25 +20306,58 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
             const c=document.createElement('canvas');c.width=W;c.height=H;ctx=c.getContext('2d',{willReadFrequently:true});IMG=ctx.createImageData(W,H);S=surf(W,H,OX,OY);CS=surf(W,H,OX,OY);S.vr=CS.vr=true;PK={pos:new Float32Array(W*H*3),id:new Int32Array(W*H),nrm:new Uint8Array(W*H)};sel=tool=drag=hover=null;roomKey='';render();return hSnapshot();
           }finally{({St,NX,NY,DUP,lv,WH,W,H,OX,OY,S,CS,PK,IMG,ctx,sel,tool,drag,hover,roomKey,PITS,BAYS,lastB,WA,WB,FA,FB}=old);ROOM.length=0;ROOM.push(...prevRoom);PS=oldPS;hMemo=oldMemo;housePassive=false;$("bv").textContent=lastB+'%';$("bm").style.width=lastB+'%';}
         }
+        // 집 실루엣 둘레를 진한 갈색 선으로 감싼다 (일러스트 디오라마 느낌)
+        function hOutline(out,M){const D=out.data,w=M.w,h=M.h,A=new Uint8Array(w*h);for(let i=0;i<w*h;i++)A[i]=D[i*4+3]>200?1:0;
+          const c=[CUT_LINE[0]*255,CUT_LINE[1]*255,CUT_LINE[2]*255];
+          for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(A[i]||D[i*4+3]>0)continue;
+            if((x>0&&A[i-1])||(x<w-1&&A[i+1])||(y>0&&A[i-w])||(y<h-1&&A[i+w])){const o=i*4;D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2];D[o+3]=255;}}}
+        // 물: 집 둘레로 잔물결 진 물을 넓게 깐다 (집 아래 기둥은 방 쪽에서 그린다)
+        function hWater(out,M,active){
+          const a=M.offsets.get(active.id);if(!a)return;
+          const d=sunAt(hour),night=d<0.02,key=['W',VR,Math.floor(hour*2),SKY.wx,M.w,M.h,a.x,a.y,active.id,NX,NY,OX,OY,St.rooms.filter(r=>r.z===0).map(r=>[r.x,r.y,r.nx,r.ny].join(',')).join(';')].join('|');
+          if(!hIslandCache||hIslandCache.key!==key){
+            const px=new Uint8ClampedArray(M.w*M.h*4),gz=-hWorldZ(active)-30,ground=St.rooms.filter(r=>r.z===0),
+              rects=ground.map(r=>({x0:(r.x-active.x)*16,y0:(r.y-active.y)*16,x1:(r.x-active.x+r.nx)*16,y1:(r.y-active.y+r.ny)*16})),
+              dist=(q)=>{let m=1e9;for(const r of rects){const dx=Math.max(0,r.x0-q.x,q.x-r.x1),dy=Math.max(0,r.y0-q.y,q.y-r.y1);m=Math.min(m,Math.hypot(dx,dy));}return m;},
+              bay=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],R=96,
+              W1=hex(night?"#1f3f5c":"#5fb5c9"),W2=hex(night?"#163049":"#3f97b3"),FOAM=hex(night?"#6f93ad":"#d9f3f4"),lit=night?0.6:0.62+0.38*Math.min(1,d*1.6);
+            for(let y=0;y<M.h;y++)for(let x=0;x<M.w;x++){
+              const p={x:x-a.x+.5,y:y-a.y+.5},q=planeHit(p,gz),dd=dist(q),dith=(bay[(y&3)*4+(x&3)]/16-.47)*14;
+              if(dd+dith>R)continue;
+              const t=Math.min(1,dd/R),hh=hHash(Math.floor(q.x/6),Math.floor(q.y/3));let c=lerp(W1,W2,t*.9);
+              if(hh<.06)c=lerp(c,FOAM,.55);else if(hh>.95)c=lerp(c,W2,.5);
+              if(dd<5+((x+y)&1)*2)c=lerp(c,FOAM,.6);
+              const o=(y*M.w+x)*4;px[o]=Math.min(255,c[0]*lit*255);px[o+1]=Math.min(255,c[1]*lit*255);px[o+2]=Math.min(255,c[2]*lit*255);px[o+3]=255;
+            }
+            hIslandCache={key,px};
+          }
+          const P=hIslandCache.px,D=out.data;for(let i=0;i<D.length;i+=4)if(D[i+3]<255&&P[i+3]){const al=D[i+3]/255;for(let c=0;c<3;c++)D[i+c]=D[i+c]*al+P[i+c]*(1-al);D[i+3]=255;}
+        }
         let hIslandCache=null;
+        // 집 받침: none(받침 없이 떠 있기) · lawn(얇은 잔디밭) · island(흙 절벽이 있는 섬)
+        let GROUND='none';try{const g=localStorage.getItem('miniroom-ground');if(['none','lawn','island','water'].includes(g))GROUND=g;}catch{}
         const hHash=(a,b)=>{let h=(a*374761393+b*668265263)|0;h=(h^(h>>>13))*1274126177;return((h^(h>>>16))>>>0)/4294967296;};
         function hIsland(out,M,active){
           const a=M.offsets.get(active.id);if(!a)return;
+          if(GROUND==='water'){hWater(out,M,active);return;}
+          if(GROUND==='none'){const D=out.data;for(let i=0;i<D.length;i+=4)if(D[i+3]&&D[i+3]<255){const al=D[i+3]/255;for(let c=0;c<3;c++)D[i+c]=D[i+c]*al;}return;}
           const ground=St.rooms.filter(r=>r.z===0),d=sunAt(hour),night=d<0.02,wxf=WXSUN[SKY.wx]??1;
-          const key=[VR,Math.floor(hour*2),SKY.wx,M.w,M.h,a.x,a.y,active.id,NX,NY,OX,OY,ground.map(r=>[r.x,r.y,r.nx,r.ny].join(',')).join(';')].join('|');
+          const key=[GROUND,VR,Math.floor(hour*2),SKY.wx,M.w,M.h,a.x,a.y,active.id,NX,NY,OX,OY,ground.map(r=>[r.x,r.y,r.nx,r.ny].join(',')).join(';')].join('|');
           if(!hIslandCache||hIslandCache.key!==key){
-            const px=new Uint8ClampedArray(M.w*M.h*4),gz=-hWorldZ(active)-4,R=40,
+            const lawn=GROUND==='lawn',px=new Uint8ClampedArray(M.w*M.h*4),gz=-hWorldZ(active)-4,R=lawn?18:40,
               rects=ground.map(r=>({x0:(r.x-active.x)*16,y0:(r.y-active.y)*16,x1:(r.x-active.x+r.nx)*16,y1:(r.y-active.y+r.ny)*16})),
               bay=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],
               lit=night?0.42:0.5+0.5*Math.min(1,d*1.6)*(0.7+0.3*wxf),
               dist=(q)=>{let m=1e9;for(const r of rects){const dx=Math.max(0,r.x0-q.x,q.x-r.x1),dy=Math.max(0,r.y0-q.y,q.y-r.y1);m=Math.min(m,Math.hypot(dx,dy));}return m;},
+              wob=(q)=>lawn?(hHash(Math.floor(q.x/12),Math.floor(q.y/12))-.5)*7+(hHash(Math.floor(q.x/5)+99,Math.floor(q.y/5))-.5)*3:0,
               G1=hex(night?"#3d6150":"#86b56a"),G2=hex(night?"#335443":"#6f9f58"),RIM=hex(night?"#4a6c53":"#a3cf84");
             for(let y=0;y<M.h;y++)for(let x=0;x<M.w;x++){
               const p={x:x-a.x+.5,y:y-a.y+.5},dith=(bay[(y&3)*4+(x&3)]/16-.47)*10;let c=null;
-              const q=planeHit(p,gz),dd=dist(q)+dith;
+              const q=planeHit(p,gz),dd=dist(q)+dith+wob(q);
               if(dd<R){const gx=Math.floor(q.x),gy=Math.floor(q.y),h=hHash(gx>>1,gy>>1),t2=hHash(gx>>3,gy>>3);
                 c=lerp(G1,G2,t2*.8);if(h<.035&&((gy&1)||hHash(gx,gy)<.5))c=relief(c,.22);else if(h>.992&&!night)c=[hex("#fff6e0"),hex("#ffd86b"),hex("#ffb3c7"),hex("#c9b8ff")][Math.floor(h*1000)&3];
                 if(dd>R-4)c=lerp(c,RIM,.55);c=[c[0]*lit,c[1]*lit,c[2]*lit];}
+              else if(lawn){const q2=planeHit(p,gz-2),d2=dist(q2)+dith+wob(q2);if(d2<R){const s=hex(night?"#2f4a38":"#5e8f4c"),f=night?.38:.55+.45*d;c=[s[0]*f,s[1]*f,s[2]*f];}}
               else for(let k=1;k<=14;k++){if(dist(planeHit(p,gz-k))+dith<R){let s=k<=2?hex(night?"#2f4a38":"#5e8f4c"):k%5===0?hex("#6d4a35"):lerp(hex("#8a5f42"),hex("#5c3c2b"),k/14);if(k>2&&hHash(x,k)>.93)s=hex("#a8988a");const f=night?.38:.55+.45*d;c=[s[0]*f,s[1]*f,s[2]*f];break;}}
               if(c){const o=(y*M.w+x)*4;px[o]=Math.min(255,c[0]*255);px[o+1]=Math.min(255,c[1]*255);px[o+2]=Math.min(255,c[2]*255);px[o+3]=255;}
             }
@@ -20139,6 +20441,12 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
           leafCtx.putImageData(img, 0, 0);
         }
         setInterval(drawLeafLayer, 120);
+        const stUI = () => { for (const b of document.querySelectorAll("#stylesel [data-st]")) b.setAttribute("aria-pressed", String(b.dataset.st === STYLE));  };
+        document.getElementById("stylesel").onclick = (e) => { const b = e.target.closest("[data-st]"); if (!b) return; STYLE = b.dataset.st; try { localStorage.setItem("miniroom-style", STYLE); } catch {} stUI(); hMemo = null; houseCache.clear(); roomKey = ""; layout(); try { houseDrawNow(); } catch { dirty = 1; } };
+        stUI();
+        const grUI = () => { for (const b of document.querySelectorAll("#groundsel [data-gr]")) b.setAttribute("aria-pressed", String(b.dataset.gr === GROUND)); };
+        document.getElementById("groundsel").onclick = (e) => { const b = e.target.closest("[data-gr]"); if (!b) return; GROUND = b.dataset.gr; try { localStorage.setItem("miniroom-ground", GROUND); } catch {} hIslandCache = null; grUI(); houseCache.clear(); roomKey = ""; layout(); try { houseDrawNow(); } catch { dirty = 1; } };
+        grUI();
         const lfUI = () => { for (const b of document.querySelectorAll("#leafsel [data-lf]")) b.setAttribute("aria-pressed", String(b.dataset.lf === LEAVES)); };
         document.getElementById("leafsel").onclick = (e) => { const b = e.target.closest("[data-lf]"); if (!b) return; LEAVES = b.dataset.lf; try { localStorage.setItem("miniroom-leaves", LEAVES); } catch {} lfUI(); drawLeafLayer(); };
         lfUI();
@@ -20156,10 +20464,10 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
             for(let y=0;y<snap.h;y++)for(let x=0;x<snap.w;x++){const i=y*snap.w+x,j=(y+a.y)*M.w+x+a.x,ii=i*4,jj=j*4;if(!snap.data[ii+3]||j<0||j>=depth.length)continue;const d=snap.depth[i]+a.depth;
               if(d<depth[j])continue;
               const ghost=cut&&r.id!==active.id&&M.owners[j]===active.id&&(r.z>active.z||ghostId(snap.ids[i]));
-              if(ghost){for(let c=0;c<3;c++)out.data[jj+c]=Math.round(out.data[jj+c]*.72+snap.data[ii+c]*.28);continue;}
+              if(ghost){for(let c=0;c<3;c++)out.data[jj+c]=Math.round(out.data[jj+c]*.9+snap.data[ii+c]*.1);continue;}
               const alpha=snap.data[ii+3]/255,under=out.data[jj+3]/255,total=alpha+under*(1-alpha);for(let c=0;c<3;c++)out.data[jj+c]=(snap.data[ii+c]*alpha+out.data[jj+c]*under*(1-alpha))/total;out.data[jj+3]=total*255;depth[j]=d;M.owners[j]=r.id;M.walls[j]=wallIds[snap.ids[i]]||0;M.stairs[j]=snap.ids[i]<-1000&&snap.ids[i]>-2000?-1000-snap.ids[i]:0;M.parts[j]=snap.ids[i]<-2000?-2000-snap.ids[i]:0;
             }
-          }hIsland(out,M,active);houseCtx.putImageData(out,0,0);hCeilingGuide(houseCtx,M.offsets.get(active.id));hStairGuide(houseCtx);hBuildGuide(houseCtx);
+          }if(STYLE==='illust')hOutline(out,M);hIsland(out,M,active);houseCtx.putImageData(out,0,0);hCeilingGuide(houseCtx,M.offsets.get(active.id));hStairGuide(houseCtx);hBuildGuide(houseCtx);
         }
         function hCeilingGuide(c,a={x:0,y:0}){
           const r=hRoom(),it=drag?.it;if(viewing||houseBuilding||!r||!houseLamp(ITEMS[tool||it?.k])||!hLoftLowers(r).length)return;
@@ -20220,20 +20528,22 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
         }
         setInterval(hRoamTick, 1400);
         function houseSwitch(id,{keepTool=false,draw=true}={}){const r=St.rooms.find(r=>r.id===id);if(!r||id===St.active)return;hWallSelection=null;hPartSelection=null;hPartMode=false;houseSync();const t=tool;hPetMaps.set(St.active,PS);houseRestore(r);NX=r.nx;NY=r.ny;sel=null;tool=keepTool?t:null;drag=hover=null;PS=hPetMaps.get(r.id)||new Map();PET_REACT.clear();PET_MOOD.clear();PET_PAIRS.clear();layout();roomUI();swatches();ui();if(draw)houseDrawNow();}
-        function houseUI(){if(!St.rooms)return;$("panelRoom").textContent=hName(hRoom())+" · "+hLevel(hRoom())+"층";$("houseRooms").innerHTML='<span>꾸밀 방</span>'+St.rooms.map(r=>`<button data-room="${r.id}" aria-pressed="${r.id===St.active}">${esc(hName(r))} · ${hLevel(r)}층</button>`).join('');$("houseViews").hidden=St.rooms.length<2;
+        function houseUI(){if(!St.rooms)return;$("panelRoom").textContent=hName(hRoom())+" · "+hLevel(hRoom())+"층";$("houseRooms").innerHTML='<span>꾸밀 방</span>'+St.rooms.map(r=>`<button data-room="${r.id}" aria-pressed="${r.id===St.active}">${esc(hName(r))} · ${hLevel(r)}층</button>`).join('');$("houseViews").hidden=false;
           for(const b of $("houseViews").querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.hv===houseView);
           const it=sel&&byId(sel), lamp=tool?ITEMS[tool]:it&&ITEMS[it.k];
           if(houseLamp(lamp)&&hLoftLowers(hRoom()).length){const row=document.createElement('div');row.className='cols seg house-transfer';row.innerHTML=`<span>복층 공용 천장</span><button data-lamp-center="1">아래층 중앙에 ${tool?'놓기':'옮기기'}</button><small>아래층 전체 너비에 걸쳐 자유롭게 놓거나 끌어 옮길 수 있어요. 열린 공간으로 아래층에 빛이 퍼져요.</small>`;$("selbar").append(row);}
           if(it&&hHang(it)&&!tool){const row=document.createElement('div');row.className='cols seg house-transfer';row.innerHTML=`<span>전등 줄 길이</span><button data-drop="-4">−</button><b>${it.drop||0}px</b><button data-drop="4">+</button>`;$("selbar").append(row);}
           if(it&&St.rooms.length>1&&!tool){const row=document.createElement('div');row.className='cols seg house-transfer';row.innerHTML='<span>다른 방으로 옮기기</span>'+St.rooms.filter(r=>r.id!==St.active).map(r=>`<button data-transfer="${r.id}">${esc(hName(r))} · ${hLevel(r)}층</button>`).join('');$("selbar").append(row);}
         }
-        const hWallSides=['L','R','E','S'],hWallLabels={auto:'자동',wall:'일반 벽',arch:'아치형 통로',square:'사각형 통로',low:'낮은 벽',window:'통창 벽',rail:'난간',none:'벽 없음'};
+        const hWallSides=['L','R','E','S'],hWallLabels={auto:'자동',wall:'일반 벽',glass:'통유리 벽',arch:'아치형 통로',square:'사각형 통로',low:'낮은 벽',window:'통창 벽',rail:'난간',none:'벽 없음'};
         // 낮은 벽 높이 · 통창 자리
         const hLowH=(r,side)=>Math.min(hHeight(r)-8,((r.open?.[side]||{}).lh||2)*16);
+        function hGlassGeom(r,side){const len=(side==='L'||side==='E'?r.ny:r.nx)*16,h=hHeight(r),a=2,b=len-2,z0=3.5,z1=h-4;return {a,b,z0,z1,bar:(u)=>{const m=((u%32)+32)%32;return m<1||m>31;},tr:()=>false};}
         function hWinGeom(r,side){const len=(side==='L'||side==='E'?r.ny:r.nx)*16,a=5,b=len-5,z0=16,z1=Math.max(z0+16,hHeight(r)-10);return {a,b,z0,z1,bar:(u)=>Math.abs(((u-a)%24+24)%24-12)<1.1,tr:(z)=>Math.abs(z-(z1-10))<0.9};}
         // 벽 모양별 테두리(몰딩·창틀) 색
         function hWallTrimAt(side,u,z){const r=hRoom();if(!r)return null;const t=houseWallType(r,side);
           if(t==='low'){const h=hLowH(r,side);return z>=h-2.5&&z<h?lerp(wallTrim(),K.white,.2):null;}
+          if(t==='glass'){const g=hGlassGeom(r,side);if(z<g.z0||z>=g.z1||u<=g.a||u>=g.b||g.bar(u)){const edge=z<g.z0-1.6||z>=g.z1+1.6||u<=g.a-1||u>=g.b+1;return hex(edge?'#7a5238':(z<g.z0||z>=g.z1)?'#9c6c46':'#b07d52');}return null;}
           if(t==='window'){const g=hWinGeom(r,side);if(u>g.a-2&&u<g.b+2&&z>g.z0-3&&z<g.z1+2){if(z<=g.z0)return lerp(wallTrim(),K.white,.35);if(u<=g.a||u>=g.b||z>=g.z1||g.bar(u)||g.tr(z))return lerp(wallTrim(),K.white,.5);}}
           return null;}
         function hWallEditor(r){const d=hWallSelection?.id===r.id?hWallSelection.side:null;if(!d)return '<p class="house-help">벽이나 바닥 가장자리를 직접 누르면 모양과 통로 크기를 바꿀 수 있어요.</p>';
@@ -20274,13 +20584,23 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
         }
         function hLoftControls(r){const low=hLoftBase(r);if(!low)return '';return `<div class="build-section"><div class="cols seg"><span>복층 방향</span><button data-loft-turn="-1" aria-label="복층 왼쪽으로 90도 돌리기">⟲ 90°</button><button data-loft-turn="1" aria-label="복층 오른쪽으로 90도 돌리기">⟳ 90°</button></div><p class="house-help">아래층을 기준으로 복층과 가구를 돌려요.</p></div>`;}
         function houseBuildUI(){const r=hRoom();if(!r)return;$("roomSummary").textContent=`${hName(r)} · ${r.nx}×${r.ny}칸 · ${hLevel(r)}층 · ${r.outdoor?'실외':'실내'} · 총 ${St.rooms.length}개 방`;$("roomsz").hidden=$("dupsel").hidden=$("railsel").hidden=true;
-          $("houseBuild").hidden=!houseBuilding;$("houseBuild").innerHTML=`<input id="houseName" maxlength="20" value="${esc(hName(r))}" aria-label="방 이름"><div class="build-room-size"><span>너비</span><button data-ha="nx-">−</button><b>${r.nx}칸</b><button data-ha="nx+">+</button><span>깊이</span><button data-ha="ny-">−</button><b>${r.ny}칸</b><button data-ha="ny+">+</button></div><div class="build-room-size"><span>벽 높이</span><button data-height="-8">−</button><b>${hHeight(r)}px</b><button data-height="8">+</button></div><div class="cols seg"><span>공간</span><button data-outdoor="0" aria-pressed="${!r.outdoor}">실내</button><button data-outdoor="1" aria-pressed="${!!r.outdoor}">실외</button></div><div class="build-section"><button class="build-add" data-add-mode aria-pressed="${hAddMode}" ${St.rooms.length>=8?'disabled':''}>${hAddMode?'방 추가 취소':'＋ 방 이어 붙이기'}</button><p class="house-help">${hAddMode?'화면에서 + 표시를 눌러 붙일 위치를 골라요. 위쪽의 +는 위층이에요.':'방을 끌어 이동해요. Shift를 누르면 층을 옮길 수 있어요.'}</p></div><div class="build-section">${hWallEditor(r)}</div>${hPartEditor(r)}${hLoftControls(r)}${hStairControls(r)}<button data-ha="delete" ${St.rooms.length===1?'disabled':''}>선택한 방 삭제</button>`;
+          $("houseBuild").hidden=!houseBuilding;$("houseBuild").innerHTML=`<input id="houseName" maxlength="20" value="${esc(hName(r))}" aria-label="방 이름"><div class="build-room-size"><span>너비</span><button data-ha="nx-">−</button><b>${r.nx}칸</b><button data-ha="nx+">+</button><span>깊이</span><button data-ha="ny-">−</button><b>${r.ny}칸</b><button data-ha="ny+">+</button></div><div class="build-room-size"><span>바닥 높이</span><button data-lift="-8">−</button><b>${hLift(r)/8}단</b><button data-lift="8">+</button></div><div class="build-room-size"><span>벽 높이</span><button data-height="-8">−</button><b>${hHeight(r)}px</b><button data-height="8">+</button></div>${r.z>0&&St.rooms.some(o=>o.z===r.z-76&&hOverlap(o,r))?`<div class="cols seg"><span>계단</span><button data-autostair="1" aria-pressed="${!r.noStair}">놓기</button><button data-autostair="0" aria-pressed="${!!r.noStair}">없애기</button></div>`:''}<div class="cols seg"><span>공간</span><button data-outdoor="0" aria-pressed="${!r.outdoor}">실내</button><button data-outdoor="1" aria-pressed="${!!r.outdoor}">실외</button></div><div class="build-section"><button class="build-add" data-stack="full" ${St.rooms.length>=8||St.rooms.some(o=>o.z===r.z+76&&hOverlap(o,r))?'disabled':''}>＋ 위층 올리기</button><button class="build-add" data-add-mode aria-pressed="${hAddMode}" ${St.rooms.length>=8?'disabled':''}>${hAddMode?'방 추가 취소':'＋ 방 이어 붙이기'}</button><p class="house-help">${hAddMode?'화면에서 + 표시를 눌러 붙일 위치를 골라요. 위쪽의 +는 위층이에요.':'방을 끌어 이동해요. Shift를 누르면 층을 옮길 수 있어요.'}</p></div><div class="build-section">${hWallEditor(r)}</div>${hPartEditor(r)}${hLoftControls(r)}${hStairControls(r)}<button data-ha="delete" ${St.rooms.length===1?'disabled':''}>선택한 방 삭제</button>`;
         }
         function hBuildPoint(r,x,y,z=0){const a=houseMap?.offsets.get(r.id);if(!a)return null;const q=hRotate((r.x+x)*16,(r.y+y)*16);const base=hRotate(r.x*16,r.y*16);const corners=[[0,0],[r.nx,0],[0,r.ny],[r.nx,r.ny]].map(([u,v])=>hRotate((r.x+u)*16,(r.y+v)*16));const rx=Math.min(...corners.map(p=>p[0])),ry=Math.min(...corners.map(p=>p[1]));return [a.x+a.ox+q[0]-rx-q[1]+ry,a.y+a.oy+(q[0]-rx+q[1]-ry)/2-z];}
         function hWallEnds(r,d){return d==='L'?[[0,0],[0,r.ny]]:d==='E'?[[r.nx,0],[r.nx,r.ny]]:d==='R'?[[0,0],[r.nx,0]]:[[0,r.ny],[r.nx,r.ny]];}
         function hWallMid(r,d,z){const [a,b]=hWallEnds(r,d);return hBuildPoint(r,(a[0]+b[0])/2,(a[1]+b[1])/2,z);}
         function hNewRoom(r,dir){const id=St.nextRoom||Math.max(...St.rooms.map(r=>r.id))+1,u={id,name:`방 ${id}`,x:r.x,y:r.y,z:r.z,nx:dir==='U'?Math.max(3,Math.ceil(r.nx/2)):6,ny:dir==='U'?r.ny:6,items:[],nid:1,wall:r.wall,floor:r.floor,wallC:r.wallC,floorC:r.floorC,rail:r.rail||'white',walls:{},open:{}};if(dir==='L')u.x-=u.nx;if(dir==='E')u.x+=r.nx;if(dir==='R')u.y-=u.ny;if(dir==='S')u.y+=r.ny;if(dir==='U')u.z+=76;return u;}
-        function hAddRoom(dir){const r=hRoom();if(!r||St.rooms.length>=8)return;const u=hNewRoom(r,dir);if(!houseValid(u)){msg('그 위치에 이미 방이 있거나 최대 높이를 넘었어요.');return;}hAddMode=false;hWallSelection=null;if(houseEdit(()=>{St.rooms.push(u);St.nextRoom=u.id+1;houseRestore(u);})){houseDrawNow();}else{hAddMode=true;houseBuildUI();dirty=1;}}
+        // 위층 올리기: 아래층 뒤쪽 절반 위에 자기 벽과 바닥이 있는 방을 통째로 얹는다 (앞 가장자리는 단면이 드러난다)
+        function hAddUp(){const r=hRoom();if(!r||St.rooms.length>=8||r.z+76>228)return;const u=hNewRoom(r,'U');
+          const back=WALL_VIS.R[VR],half=Math.max(2,Math.ceil(r.ny/2));u.nx=r.nx;u.ny=half;u.y=back?r.y:r.y+r.ny-half;u.walls={[back?'S':'R']:'none'};u.name=`${hLevel(r)+1}층 방`;u.stack='full';u.noStair=true;
+          if(!houseValid(u)){msg('그 위에는 이미 방이 있어요.');return;}hAddMode=false;hWallSelection=null;
+          if(houseEdit(()=>{St.rooms.push(u);St.nextRoom=u.id+1;hMemo=null;houseRestore(u);})){houseDrawNow();msg('위층을 올렸어요. 너비·깊이와 방 끌기로 위치를 바꿀 수 있어요.');return;}
+          houseBuildUI();}
+        function hAddRoom(dir){const r=hRoom();if(!r||St.rooms.length>=8)return;if(dir==='U'){hAddUp();return;}const u=hNewRoom(r,dir);if(!houseValid(u)){msg('그 위치에 이미 방이 있거나 최대 높이를 넘었어요.');return;}hAddMode=false;hWallSelection=null;if(houseEdit(()=>{r.walls[dir]='none';u.walls[hOpp[dir]]='none';St.rooms.push(u);St.nextRoom=u.id+1;houseRestore(u);})){houseDrawNow();msg('방을 이어 붙였어요. 사이 벽 없이 한 공간으로 이어져요. 경계 벽을 눌러 벽·아치로 바꿀 수 있어요.');return;}
+          if(houseEdit(()=>{St.rooms.push(u);St.nextRoom=u.id+1;houseRestore(u);})){houseDrawNow();msg('붙이는 벽에 걸린 물건이 있어서 아치로 이어 붙였어요.');return;}
+          // 붙이는 벽에 창문·벽 장식이 걸려 있어 통로를 낼 수 없으면, 막힌 벽으로라도 붙인다 (벽을 눌러 나중에 통로로 바꿀 수 있다)
+          if(dir!=='U'){const r2=hRoom(),u2=r2&&hNewRoom(r2,dir);if(u2&&houseEdit(()=>{r2.walls[dir]='wall';u2.walls[hOpp[dir]]='wall';St.rooms.push(u2);St.nextRoom=u2.id+1;houseRestore(u2);})){houseDrawNow();msg('붙이는 벽에 걸린 물건이 있어서 막힌 벽으로 붙였어요. 물건을 옮긴 뒤 그 벽을 눌러 통로로 바꿀 수 있어요.');return;}}
+          hAddMode=true;houseBuildUI();dirty=1;}
         function hBuildMarkers(){const r=hRoom();if(!houseBuilding||viewing||!hAddMode||!r||!houseMap)return [];return [...hWallSides,'U'].map(d=>({d,id:r.id,p:d==='U'?hBuildPoint(r,r.nx/2,r.ny/2,hHeight(r)+8):hWallMid(r,d,8),valid:St.rooms.length<8&&houseValid(hNewRoom(r,d)),add:true}));}
         function hBuildGuide(c){if(!houseBuilding||viewing||!houseMap)return;const r=hRoom();if(!r)return;c.save();const d=hWallSelection?.id===r.id?hWallSelection.side:null;
           if(d&&!hAddMode){const [a,b]=hWallEnds(r,d),p=hBuildPoint(r,...a),q=hBuildPoint(r,...b);c.strokeStyle='#ffe39a';c.lineWidth=2;c.setLineDash([4,2]);c.beginPath();c.moveTo(...p);c.lineTo(...q);if(wallVis(d)&&!['none','rail'].includes(houseWallType(r,d))){c.lineTo(...hBuildPoint(r,...b,hHeight(r)));c.lineTo(...hBuildPoint(r,...a,hHeight(r)));c.closePath();}c.stroke();c.setLineDash([]);}
@@ -20295,10 +20615,17 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
           return best;
         }
         function hSelectWall(w){if(!w)return;if(w.id!==St.active)houseSwitch(w.id);hWallSelection=w;hPartSelection=null;hPartMode=false;hStairSelection=null;hAddMode=false;houseBuildUI();houseDrawNow();}
-        function houseEdit(fn){houseSync();const before=JSON.stringify(St);snap();fn();hMemo=null;const r=hRoom();if(!r||!houseValid(r)||(r.partitions||[]).some(p=>!hPartValid(r,p))){St=JSON.parse(before);undo.pop();applyRoom();houseBuildUI();msg('다른 방과 겹치거나 범위를 벗어났어요.');return false;}
+        function hBadItems(){const bad=new Set(),cur=St.active;for(const a of St.rooms){houseRestore(a);NX=a.nx;NY=a.ny;WH=hHeight(a);hMemo=null;for(const i of a.items)if(!canPlace(i,i.id))bad.add(a.id+':'+i.id);}houseRestore(St.rooms.find(o=>o.id===cur)||St.rooms[0]);NX=St.nx;NY=St.ny;WH=hHeight(hRoom());hMemo=null;return bad;}
+        function houseEditForce(fn){houseSync();const before=JSON.stringify(St),preBad=hBadItems();snap();fn();hMemo=null;const r=hRoom();
+          if(!r||!houseValid(r)){St=JSON.parse(before);undo.pop();applyRoom();houseBuildUI();msg('다른 방과 겹치거나 범위를 벗어났어요.');return -1;}
+          let lost=0;const cur=St.active;
+          for(const a of St.rooms){houseRestore(a);NX=a.nx;NY=a.ny;WH=hHeight(a);hMemo=null;
+            for(let again=true;again;){again=false;for(const i of St.items)if(!preBad.has(a.id+':'+i.id)&&!canPlace(i,i.id)){const g=ignSet(i.id);lost+=St.items.filter(o=>g.has(o.id)).length;St.items=St.items.filter(o=>!g.has(o.id));a.items=St.items;again=true;break;}}}
+          houseRestore(St.rooms.find(o=>o.id===cur)||St.rooms[0]);applyRoom();sel=tool=drag=null;save();swatches();ui();return lost;}
+        function houseEdit(fn){houseSync();const before=JSON.stringify(St),preBad=hBadItems();snap();fn();hMemo=null;const r=hRoom();if(!r||!houseValid(r)||(r.partitions||[]).some(p=>!hPartValid(r,p))){St=JSON.parse(before);undo.pop();applyRoom();houseBuildUI();msg('다른 방과 겹치거나 범위를 벗어났어요.');return false;}
           houseRestore(r);NX=r.nx;NY=r.ny;
           // 구조 변경으로 기존 물건이 사라지지 않도록 모든 방을 검사한다.
-          let invalid=false;const id=r.id;for(const a of St.rooms){houseRestore(a);NX=a.nx;NY=a.ny;WH=hHeight(a); if(a.items.some(i=>!canPlace(i,i.id))){invalid=true;break;}}houseRestore(St.rooms.find(a=>a.id===id));
+          let invalid=false;const id=r.id;for(const a of St.rooms){houseRestore(a);NX=a.nx;NY=a.ny;WH=hHeight(a); if(a.items.some(i=>!preBad.has(a.id+':'+i.id)&&!canPlace(i,i.id))){invalid=true;break;}}houseRestore(St.rooms.find(a=>a.id===id));
           if(invalid){St=JSON.parse(before);undo.pop();applyRoom();swatches();ui();msg('가구가 새 벽·계단·방 범위와 겹쳐요. 먼저 가구를 옮겨 주세요.');return false;}
           applyRoom();sel=tool=drag=null;save();swatches();ui();msg('집 구조를 바꿨어요.');return true;
         }
@@ -20419,12 +20746,41 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
         $("houseRooms").onclick=e=>{const b=e.target.closest('[data-room]');if(b){houseSwitch(+b.dataset.room);houseBuildUI();}};
         $("houseViews").onclick=e=>{const b=e.target.closest('[data-hv]');if(b){houseView=b.dataset.hv;layout();ui();}};
         $("houseBuild").onchange=e=>{const r=hRoom();if(e.target.id==='houseName'){const name=e.target.value.trim();if(name){snap();r.name=name;save();houseBuildUI();ui();}}else if(e.target.dataset.wall){const side=e.target.dataset.wall,v=e.target.value;houseEdit(()=>{r.walls[side]=v;for(const n of houseNeighbors(r,side))n.o.walls[hOpp[side]]=v;});}};
-        $("houseBuild").onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=hRoom(),a=b.dataset.ha,dir=b.dataset.add;if(b.dataset.loftTurn){hLoftTurn(r,+b.dataset.loftTurn);return;}if(b.dataset.height){houseEdit(()=>{r.height=hClamp(hHeight(r)+Number(b.dataset.height),48,120);});houseDrawNow();return;}if(b.dataset.outdoor!==undefined){houseEdit(()=>{r.outdoor=b.dataset.outdoor==='1';if(r.outdoor&&!(r.floor>0)){const g=FLOORS.findIndex(f=>f&&f.n==='잔디');if(g>=0)r.floor=g;}});houseDrawNow();return;}if(b.hasAttribute('data-part-close')){hPartSelection=null;hPartMode=false;houseBuildUI();return;}const part=r.partitions?.find(p=>p.id===hPartSelection);if(part&&(b.hasAttribute('data-part-delete')||b.hasAttribute('data-part-rotate')||b.dataset.partChange)){if(b.hasAttribute('data-part-delete')){houseEdit(()=>{r.partitions=r.partitions.filter(p=>p!==part);hPartSelection=null;});}else{const q={...part};if(b.hasAttribute('data-part-rotate'))q.axis=q.axis==='x'?'y':'x';else{const [key,val]=b.dataset.partChange.split(':');q[key]=hClamp(q[key]+Number(val),key==='h'?16:1,key==='h'?hHeight(r):14);}if(!hPartValid(r,q)){msg('벽이 범위를 벗어나거나 다른 구조물과 겹쳐요.');return;}houseEdit(()=>Object.assign(part,q));}houseDrawNow();return;}if(b.hasAttribute('data-stair-close')){hStairSelection=null;houseBuildUI();return;}if(b.dataset.stairStyle||b.dataset.stairWidth||b.dataset.stairMaterial){const up=St.rooms.find(o=>o.id===hStairSelection);if(up){houseEdit(()=>{if(b.dataset.stairStyle)up.stairStyle=b.dataset.stairStyle;if(b.dataset.stairMaterial)up.stairMaterial=b.dataset.stairMaterial;if(b.dataset.stairWidth){up.stairWidth=hClamp((up.stairWidth||2)+Number(b.dataset.stairWidth),1,3);delete up.stair;}});houseDrawNow();}return;}if(b.dataset.stairRotate){hRotateStair(+b.dataset.stairRotate);return;}if(b.dataset.stairReset){const up=St.rooms.find(o=>o.id===+b.dataset.stairReset);if(up&&houseEdit(()=>{delete up.stair;}))houseDrawNow();return;}
+        $("houseBuild").onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=hRoom(),a=b.dataset.ha,dir=b.dataset.add;if(b.dataset.loftTurn){hLoftTurn(r,+b.dataset.loftTurn);return;}if(b.dataset.height){houseEdit(()=>{r.height=hClamp(hHeight(r)+Number(b.dataset.height),48,120);});houseDrawNow();return;}if(b.dataset.stack){hAddUp();return;}
+          if(b.dataset.lift){const v=hClamp(hLift(r)+Number(b.dataset.lift),0,48);if(v===hLift(r))return;const lost=houseEditForce(()=>{if(v)r.lift=v;else delete r.lift;});if(lost>=0){houseDrawNow();houseBuildUI();msg((v?`바닥을 ${v/8}단 높였어요.`:'바닥을 원래 높이로 내렸어요.')+(lost?` 단 계단 자리에 걸린 물건 ${lost}개를 치웠어요. 되돌리기로 되살릴 수 있어요.`:''));}return;}
+          if(b.dataset.autostair!==undefined){const off=b.dataset.autostair==='0';
+            if(off){if(houseEdit(()=>{r.noStair=true;hMemo=null;})){houseDrawNow();msg('계단을 없앴어요.');}return;}
+            const low=St.rooms.find(o=>o.z===r.z-76&&hOverlap(o,r));if(!low){msg('아래에 방이 없어요.');return;}
+            houseSync();const pb=hBadItems();houseSync();const before=JSON.stringify(St);let placed=null;
+            // 앞쪽(열린 가장자리)부터, 1층 가구와 겹치지 않는 첫 자리를 고른다
+            if(!r.stairRun)r.stairRun=6;const opts=hStairOptions(low,r).sort((a,b)=>(a.hole?1:0)-(b.hole?1:0));
+            for(const o of opts){delete r.noStair;r.stair={...o,x:o.x-low.x,y:o.y-low.y};hMemo=null;houseRestore(low);NX=low.nx;NY=low.ny;WH=hHeight(low);
+              if(St.items.every(i=>pb.has(low.id+':'+i.id)||canPlace(i,i.id))){placed=o;break;}}
+            St=JSON.parse(before);
+            if(!placed){ // 걸리는 물건 수가 가장 적은 자리
+              let best=null,bc=1e9;for(const o of opts){St=JSON.parse(before);const rr=St.rooms.find(q=>q.id===r.id),lw=St.rooms.find(q=>q.id===low.id);delete rr.noStair;rr.stairRun=rr.stairRun||6;rr.stair={...o,x:o.x-lw.x,y:o.y-lw.y};hMemo=null;houseRestore(lw);NX=lw.nx;NY=lw.ny;WH=hHeight(lw);const c=St.items.filter(i=>!pb.has(low.id+':'+i.id)&&!canPlace(i,i.id)).length;if(c<bc){bc=c;best=o;}}
+              St=JSON.parse(before);applyRoom();if(!best){msg('계단을 놓을 수 있는 자리가 없어요.');return;}
+              const up3=St.rooms.find(o=>o.id===r.id),lost=houseEditForce(()=>{delete up3.noStair;up3.stairRun=up3.stairRun||6;up3.stair={...best,x:best.x-low.x,y:best.y-low.y};});
+              if(lost>=0){hStairSelection=up3.id;houseDrawNow();houseBuildUI();msg('계단을 놓았어요.'+(lost?` 계단 자리에 있던 물건 ${lost}개를 치웠어요. 되돌리기로 되살릴 수 있어요.`:''));}return;}
+            const up2=St.rooms.find(o=>o.id===r.id);if(houseEdit(()=>{delete up2.noStair;up2.stairRun=up2.stairRun||6;up2.stair={...placed,x:placed.x-low.x,y:placed.y-low.y};hMemo=null;})){hStairSelection=up2.id;houseDrawNow();houseBuildUI();msg('계단을 놓았어요. 끌어서 옮기고, 아래에서 모양·길이·너비를 바꿀 수 있어요.');}return;}
+          if(b.dataset.outdoor!==undefined){houseEdit(()=>{r.outdoor=b.dataset.outdoor==='1';if(r.outdoor&&!(r.floor>0)){const g=FLOORS.findIndex(f=>f&&f.n==='잔디');if(g>=0)r.floor=g;}});houseDrawNow();return;}if(b.hasAttribute('data-part-close')){hPartSelection=null;hPartMode=false;houseBuildUI();return;}const part=r.partitions?.find(p=>p.id===hPartSelection);if(part&&(b.hasAttribute('data-part-delete')||b.hasAttribute('data-part-rotate')||b.dataset.partChange)){if(b.hasAttribute('data-part-delete')){houseEdit(()=>{r.partitions=r.partitions.filter(p=>p!==part);hPartSelection=null;});}else{const q={...part};if(b.hasAttribute('data-part-rotate'))q.axis=q.axis==='x'?'y':'x';else{const [key,val]=b.dataset.partChange.split(':');q[key]=hClamp(q[key]+Number(val),key==='h'?16:1,key==='h'?hHeight(r):14);}if(!hPartValid(r,q)){msg('벽이 범위를 벗어나거나 다른 구조물과 겹쳐요.');return;}houseEdit(()=>Object.assign(part,q));}houseDrawNow();return;}if(b.hasAttribute('data-stair-close')){hStairSelection=null;houseBuildUI();return;}if(b.dataset.stairRun){const up=St.rooms.find(o=>o.id===hStairSelection);if(up){const v=hClamp((up.stairRun||4)+Number(b.dataset.stairRun),3,10);if(houseEdit(()=>{up.stairRun=v;delete up.stair;hMemo=null;}))houseDrawNow();else msg('그 길이로는 1층 가구와 겹쳐요.');}return;}
+          if(b.dataset.stairStyle||b.dataset.stairWidth||b.dataset.stairMaterial){const up=St.rooms.find(o=>o.id===hStairSelection);if(up){houseEdit(()=>{if(b.dataset.stairStyle)up.stairStyle=b.dataset.stairStyle;if(b.dataset.stairMaterial)up.stairMaterial=b.dataset.stairMaterial;if(b.dataset.stairWidth){up.stairWidth=hClamp((up.stairWidth||2)+Number(b.dataset.stairWidth),1,3);delete up.stair;}});houseDrawNow();}return;}if(b.dataset.stairRotate){hRotateStair(+b.dataset.stairRotate);return;}if(b.dataset.stairReset){const up=St.rooms.find(o=>o.id===+b.dataset.stairReset);if(up&&houseEdit(()=>{delete up.stair;}))houseDrawNow();return;}
           if(b.hasAttribute('data-add-mode')){hAddMode=!hAddMode;hPartMode=false;hPartSelection=null;hWallSelection=null;houseBuildUI();houseDrawNow();return;}
           if(b.hasAttribute('data-wall-close')){hWallSelection=null;houseBuildUI();houseDrawNow();return;}
           if(b.dataset.wallType&&hWallSelection?.id===r.id){const side=hWallSelection.side,v=b.dataset.wallType;if(v==='rail'&&!hCanRail(r,side))return;houseEdit(()=>{r.walls[side]=v;for(const n of houseNeighbors(r,side))n.o.walls[hOpp[side]]=v;});houseDrawNow();return;}
           if(a==='delete'){if(St.rooms.length<=1)return;hWallSelection=null;hAddMode=false;if(r.items.length&&!confirm(`${hName(r)}의 가구 ${r.items.length}개와 함께 삭제할까요? 되돌릴 수 있어요.`))return;houseEdit(()=>{St.rooms=St.rooms.filter(o=>o!==r);houseRestore(St.rooms[0]);});return;}
-          if(a){const key=a.slice(0,-1),v=a.endsWith('+')?1:-1;houseEdit(()=>{if(key==='nx'||key==='ny')r[key]=hClamp(r[key]+v,3,14);else if(key==='x'||key==='y')r[key]+=v;else if(key==='z')r.z+=v*76;});return;}
+          if(a){const key=a.slice(0,-1),v=a.endsWith('+')?1:-1;
+            // 크기를 늘릴 때 앞쪽이 막혀 있으면 뒤쪽(반대편)으로 늘린다. 방 기준점이 한 칸 물러나니 안의 물건·칸막이·계단 자리를 한 칸씩 밀어 제자리를 지킨다
+            if((key==='nx'||key==='ny')&&v>0&&r[key]<14){const fwd={...r,[key]:r[key]+1};
+              if(!houseValid(fwd)){const ax=key==='nx'?'x':'y',back={...r,[key]:r[key]+1,[ax]:r[ax]-1};
+                if(!houseValid(back)){msg('앞뒤가 모두 막혀서 더 늘릴 수 없어요.');return;}
+                if(houseEdit(()=>{r[key]+=1;r[ax]-=1;
+                  for(const it of r.items){const D=ITEMS[it.k];if(!D)continue;if(D.L==='w'){if(ax==='x'&&it.side==='R'&&!it.ws)it.gx+=1;if(ax==='y'&&it.side==='L'&&!it.ws)it.gx+=1;}else if(ax==='x')it.gx+=2;else it.gy+=2;}
+                  for(const p of r.partitions||[])p[ax]+=1;
+                  for(const u of St.rooms)if(u.stair&&u.stair.low===r.id)u.stair[ax]+=1;
+                  hMemo=null;})){houseDrawNow();msg('앞쪽이 막혀 있어서 뒤쪽으로 한 칸 늘렸어요.');}
+                return;}}
+            houseEdit(()=>{if(key==='nx'||key==='ny')r[key]=hClamp(r[key]+v,3,14);else if(key==='x'||key==='y')r[key]+=v;else if(key==='z')r.z+=v*76;});return;}
           if(b.dataset.hr){houseEdit(()=>{r.rail=b.dataset.hr;});return;}
           if(b.dataset.open){const [side,k,v]=b.dataset.open.split(':');houseEdit(()=>{const c=r.open[side]||={w:3,h:3,offset:0};c[k]=hClamp((c[k]??(k==='lh'?2:0))+Number(v),k==='offset'?-20:1,k==='offset'?20:k==='h'?8:k==='lh'?4:14);for(const n of houseNeighbors(r,side))n.o.open[hOpp[side]]={...c};});}
         };
@@ -20456,7 +20812,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
         }
         $("selbar").addEventListener('click',e=>{const drop=e.target.closest('[data-drop]');if(drop){e.stopImmediatePropagation();const it=sel&&byId(sel);if(it){snap();it.drop=hClamp((it.drop||0)+Number(drop.dataset.drop),-12,hLoftLowers(hRoom()).length?64:Math.max(0,Math.min(24,hHeight(hRoom())-52)));save();ui();houseDrawNow();}return;}if(e.target.closest('[data-lamp-center]')){e.stopImmediatePropagation();houseCenterLamp();return;}const b=e.target.closest('[data-transfer]');if(b){e.stopImmediatePropagation();if(sel)houseTransfer(sel,+b.dataset.transfer);}},true);
         let stairDrag=null,hStairSelection=null;
-        function hStairControls(r){const ss=hStairs().filter(s=>s.up===r.id||s.low===r.id);if(!ss.length)return '';const s=ss.find(s=>s.up===hStairSelection);if(!s)return '<p class="house-help">계단을 누르면 형태·너비·재질을 바꿀 수 있어요. 끌어서 위치를 옮겨요.</p>';const up=St.rooms.find(o=>o.id===s.up);return `<section class="build-wall-editor"><div class="build-wall-head"><b>선택한 계단</b><button data-stair-close>닫기</button></div><div class="cols seg">${Object.entries({straight:'직선형',corner:'ㄷ자형',y:'Y자형',spiral:'나선형',ladder:'사다리'}).map(([k,v])=>`<button data-stair-style="${k}" aria-pressed="${(up.stairStyle||'straight')===k}">${v}</button>`).join('')}</div><div class="cols seg"><span>너비</span><button data-stair-width="-1">−</button><b>${up.stairWidth||2}칸</b><button data-stair-width="1">+</button></div><div class="cols seg"><span>재질</span>${Object.entries({wood:'원목',white:'아이보리',dark:'짙은색'}).map(([k,v])=>`<button data-stair-material="${k}" aria-pressed="${(up.stairMaterial||'wood')===k}">${v}</button>`).join('')}</div><div class="cols seg"><button data-stair-rotate="${s.up}">방향 바꾸기</button><button data-stair-reset="${s.up}">자동 위치</button></div></section>`;}
+        function hStairControls(r){const ss=hStairs().filter(s=>s.up===r.id||s.low===r.id);if(!ss.length)return '';const s=ss.find(s=>s.up===hStairSelection);if(!s)return '<p class="house-help">계단을 누르면 형태·너비·재질을 바꿀 수 있어요. 끌어서 위치를 옮겨요.</p>';const up=St.rooms.find(o=>o.id===s.up);return `<section class="build-wall-editor"><div class="build-wall-head"><b>선택한 계단</b><button data-stair-close>닫기</button></div><div class="cols seg">${Object.entries({straight:'기본 일자',floating:'떠 있는 계단',ladder:'사다리'}).map(([k,v])=>`<button data-stair-style="${k}" aria-pressed="${(['straight','floating','ladder'].includes(up.stairStyle)?up.stairStyle:'straight')===k}">${v}</button>`).join('')}</div><div class="cols seg"><span>길이</span><button data-stair-run="-1">−</button><b>${up.stairRun||4}칸</b><button data-stair-run="1">+</button></div><div class="cols seg"><span>너비</span><button data-stair-width="-1">−</button><b>${up.stairWidth||2}칸</b><button data-stair-width="1">+</button></div><div class="cols seg"><span>재질</span>${Object.entries({wood:'원목',white:'아이보리',dark:'짙은색'}).map(([k,v])=>`<button data-stair-material="${k}" aria-pressed="${(up.stairMaterial||'wood')===k}">${v}</button>`).join('')}</div><div class="cols seg"><button data-stair-rotate="${s.up}">방향 바꾸기</button><button data-stair-reset="${s.up}">자동 위치</button></div></section>`;}
         function hStairPoint(s,x=s.x+s.w/2,y=s.y+s.d/2,z=hRise(s)/2){const low=St.rooms.find(r=>r.id===s.low),a=houseMap?.offsets.get(s.low);if(!a||!low)return null;
           const pts=[[low.x,low.y],[low.x+low.nx,low.y],[low.x,low.y+low.ny],[low.x+low.nx,low.y+low.ny]].map(([x,y])=>hRotate(x*16,y*16)),rx=Math.min(...pts.map(p=>p[0])),ry=Math.min(...pts.map(p=>p[1])),v=hRotate(x*16,y*16);
           return [a.x+a.ox+(v[0]-rx)-(v[1]-ry),a.y+a.oy+(v[0]-rx+v[1]-ry)/2-z];
