@@ -8174,7 +8174,7 @@
               // 벽에 기대 선 사다리꼴 선반: 위로 갈수록 얕아진다
               const yy = (z) => 12.4 - z * 0.25,
                 r = [];
-              for (let i = 0; i < 11; i++) r.push(B(1, yy(i * 4 + 2), i * 4, 2, 2, 4, "A"), B(29, yy(i * 4 + 2), i * 4, 2, 2, 4, "A"));
+              for (let z = 0; z < 44; z++) r.push(B(1, yy(z + 0.5), z, 2, 2, 1.05, "A"), B(29, yy(z + 0.5), z, 2, 2, 1.05, "A"));
               [6, 16, 26, 36].forEach((z, k) => {
                 const fr = yy(z) + 2,
                   dp = 11 - k * 2.4,
@@ -12022,7 +12022,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
             return o; });
           P("ladderstand", "사다리 화분대", 2, 1, WD3, () => { const o = [];
             // 앞다리는 비스듬히(앞이 아래), 뒷다리는 곧게: 칸마다 2px씩 뒤로 물러난다
-            for (const x of [1, 29.4]) { for (let z = 0; z < 42; z += 3) o.push(B(x, 13 - z * 0.2, z, 1.6, 1.8, 3.2, "A")); o.push(B(x, 1, 0, 1.6, 1.6, 44, "a")); }
+            for (const x of [1, 29.4]) { for (let z = 0; z < 42; z++) o.push(B(x, 13 - (z + 0.5) * 0.2, z, 1.6, 1.8, 1.05, "A")); o.push(B(x, 1, 0, 1.6, 1.6, 44, "a")); }
             [[8, 4.5], [20, 2.5], [32, 0.8]].forEach(([z, y0], k) => { const d0 = 13 - z * 0.2 - y0 + 1.6; o.push(B(1, y0, z, 30, d0, 1.4, "A", { t: "planks" }));
               [[6, TERRA], [16, CREAM], [26, WD1]].forEach(([px, pc], m) => { const py = y0 + d0 / 2, idx = (k + m) % 4;
                 o.push(...potR(px, py, 3, 5.5, pc).map((b) => ({ ...b, z: b.z + z + 1.4 })));
@@ -12052,7 +12052,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
               o.push(B(x + h, y, 3.4, r * 2, r * 2, r * 1.1, c1, { sph: "dome", keep: 1 }), B(x + h + r * 0.45, y + r * 0.45, 3.4 + r * 0.7, r * 1.1, r * 1.1, r * 0.9, c2, { sph: "dome", keep: 1 }));
               if (h > 0.75) o.push(B(x + h + r - 0.4, y + r - 0.4, 3.4 + r * 1.4, 0.8, 0.8, 3.4, "#7a9a5a", { keep: 1 }), B(x + h + r - 0.9, y + r - 0.9, 6.6 + r * 1.4, 1.8, 1.8, 1.6, "#ff9a6b", { sph: 1, keep: 1 })); }
             return o; }, { multi: 1 });
-          P("plantstand", "원목 화분 스탠드", 1, 1, WD1, () => { const o = [];
+          P("woodstand", "원목 화분 스탠드", 1, 1, WD1, () => { const o = [];
             for (const [x, y] of [[2, 2], [12.4, 2], [2, 12.4], [12.4, 12.4]]) o.push(B(x, y, 0, 1.6, 1.6, 12, "A"));
             o.push(B(1.5, 1.5, 11, 13, 13, 1.4, "A", { t: "planks" }), ...potR(8, 8, 4.6, 7, CREAM).map((b) => ({ ...b, z: b.z + 12.4 })));
             for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; o.push(leafV(7 + Math.cos(a) * 3.2 - 1.5, 7.2 + Math.sin(a) * 3.2, 19 + (i % 2) * 2, 4.4, 7 + (i % 3) * 1.5, i % 2 ? "#3d8a4a" : "#5aa04a", 1.4)); }
@@ -13140,7 +13140,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
         function windNow() {
           const r = typeof hRoom === "function" ? hRoom() : null;
           if (r && r.outdoor) { let w = "clear"; try { w = SKY.wx || "clear"; } catch {} return WINDF[w] || 1; }
-          return St.items.some((i) => i.on && ["fan", "wallfan", "standac", "wallac", "airpurifier"].includes(i.k)) ? 1.4 : 0.55;
+          return St.items.some((i) => i.on && ["fan", "wallfan", "standac", "wallac", "airpurifier", "ceilfan"].includes(i.k)) ? 1.4 : 0.55;
         }
         for (const [k, W] of Object.entries(WAVE)) {
           const D = ITEMS[k];
@@ -13188,6 +13188,136 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
           D.li = (it) => { const L = typeof base === "function" ? base(it) : base, f = 0.82 + 0.18 * Math.sin((RM ? 0 : TIME / 1000) * 0.9 + (it ? it.id : 0)); return L.map((l) => { const c = [...l]; c[6] = (l[6] ?? 1) * f; return c; }); };
         }
 
+
+        // ── 움직이고 소리 나는 가구 ──
+        // 움직임은 소리와 같은 시계(오디오 시계)를 따른다. 그래서 막대가 끝에 닿는 순간 '똑', 공이 부딪는 순간 '딱'이 난다.
+        {
+          const mvT = () => { if (RM) return 0; let a = null; try { a = AC; } catch {} return a && a.state === "running" ? a.currentTime : TIME / 1000; };
+          const mvW = () => { try { return windNow(); } catch { return 1; } };
+          const seg = (r, x0, y0, z0, x1, y1, z1, th, c, st = 0.45) => {
+            const L = Math.hypot(x1 - x0, y1 - y0, z1 - z0), n = Math.max(1, Math.ceil(L / st));
+            for (let i = 0; i <= n; i++) { const q = i / n; r.push(B(x0 + (x1 - x0) * q - th / 2, y0 + (y1 - y0) * q - th / 2, z0 + (z1 - z0) * q - th / 2, th, th, th, c)); }
+          };
+          const FX = (cx, cy, h, dp = 0) => [cx + (h + dp) * 0.7071, cy + (dp - h) * 0.7071];
+          const MV = (window.MV = {
+            beat: 60 / 72, cradle: 1.6, sozu: 7, bird: 5.5, ham: 15, hamRun: 8.5,
+            sozuA(t) { const u = (((t / 7) % 1) + 1) % 1;
+              if (u < 0.78) return 0.38 - 0.22 * (u / 0.78) ** 2;
+              if (u < 0.84) return 0.16 - 0.71 * ((u - 0.78) / 0.06) ** 2;
+              if (u < 0.88) return -0.55;
+              if (u < 0.92) return -0.55 + 0.93 * ((u - 0.88) / 0.04) ** 2;
+              const w = (u - 0.92) / 0.08; return 0.38 - 0.07 * Math.sin(Math.PI * w) * (1 - w); },
+            birdA(t) { const u = (((t / 5.5) % 1) + 1) % 1;
+              if (u < 0.8) return -0.15 + 1.7 * (u / 0.8) ** 1.6 + 0.04 * Math.sin(u * 30);
+              if (u < 0.86) return 1.55 + 0.35 * Math.sin(((u - 0.8) / 0.06) * Math.PI / 2);
+              const w = (u - 0.86) / 0.14; return -0.15 + 2.05 * Math.exp(-4 * w) * Math.cos(7.5 * w); },
+            hamAcc(t) { const k = Math.floor(t / 15), m = t - k * 15; return k * 8.5 + Math.min(m, 8.5); },
+            hamRunning(t) { return ((t % 15) + 15) % 15 < 8.5; },
+          });
+          Object.assign(ITEMS, {
+            metronome: { fw: 1, fd: 1, n: "메트로놈", c: "악기·음악", L: "f", w: 1, d: 1, A: "#8a5a38", anim: 1, pn: ["나무 몸통", "받침"],
+              b: () => { const r = [B(0.6, 1, 0, 6.8, 6, 0.8, "a")], th = 0.42 * Math.cos((Math.PI * mvT()) / MV.beat);
+                for (let i = 0; i < 11; i++) { const hw = 3.1 - i * 0.2, hd = 2.5 - i * 0.12; r.push(B(4 - hw, 4 - hd, 0.8 + i, hw * 2, hd * 2, 1, "A")); }
+                r.push(B(2.7, 2.7, 11.8, 2.6, 2.6, 0.8, "a"), B(3.1, 6.3, 3, 1.8, 0.35, 7.5, "#f1e6cf"));
+                for (let s2 = 0; s2 <= 9; s2 += 0.45) r.push(B(4 + Math.sin(th) * s2 - 0.28, 6.65, 2 + Math.cos(th) * s2 - 0.28, 0.56, 0.5, 0.56, "#d8d4cc"));
+                r.push(B(4 + Math.sin(th) * 6.2 - 0.9, 6.45, 2 + Math.cos(th) * 6.2 - 0.6, 1.8, 0.9, 1.2, "#d8b040"), B(3.5, 6.55, 1.4, 1, 0.6, 1, "#d8b040"));
+                return r; } },
+            newtoncradle: { fw: 2, fd: 1, n: "뉴턴의 요람", c: "탁상 소품", L: "f", w: 1, d: 1, A: "#8a5a38", anim: 1, pn: ["나무 받침", "쇠공"],
+              b: () => { const r = [B(0.5, 0.5, 0, 15, 7, 1.2, "A"), B(1, 1, 1.2, 14, 6, 0.3, "a")], M = "#5a3a28", t = mvT(), u = (((t / MV.cradle) % 1) + 1) % 1;
+                for (const x of [0.9, 14.1]) r.push(B(x, 3.4, 1.2, 1, 1.2, 10.6, M), B(x, 1.2, 1.2, 1, 5.6, 0.8, M));
+                r.push(B(0.9, 3.4, 11.4, 14.2, 1.2, 1, M));
+                const fl = u < 0.5 ? -0.6 * Math.sin(2 * Math.PI * u) : 0, fr = u >= 0.5 ? 0.6 * Math.sin(2 * Math.PI * (u - 0.5)) : 0;
+                for (let i = 0; i < 5; i++) { const ph = i === 0 ? fl : i === 4 ? fr : 0, xi = 2.8 + i * 2.6, bx = xi + Math.sin(ph) * 6.2, bz = 11.4 - Math.cos(ph) * 6.2;
+                  seg(r, xi, 4, 11.4, bx, 4, bz + 1.3, 0.5, "#e8e4dc", 0.5);
+                  r.push(B(bx - 1.3, 2.7, bz - 1.3, 2.6, 2.6, 2.6, "#b8c0c8", { sph: 1 }), B(bx - 0.6, 4.9, bz + 0.3, 0.7, 0.4, 0.7, "#ffffff")); }
+                return r; } },
+            shishiodoshi: { n: "대나무 물받이 (시시오도시)", c: "정원·물", L: "f", w: 1, d: 1, A: "#a8b85a", anim: 1, pn: ["대나무", "돌"],
+              b: () => { const t = mvT(), a = MV.sozuA(t), r = [B(0.5, 0.5, 0, 15, 15, 0.8, "#d6cfbf")];
+                [[2, 13, 1.6], [6, 13.5, 1.2], [13.5, 13, 1.4], [4, 2, 1.2], [10, 1.6, 1.4]].forEach(([x, y, d]) => r.push(B(x, y, 0.8, d, d, d * 0.6, "#b9b2a4", { sph: 1 })));
+                r.push(B(0.4, 6, 0.8, 3.4, 4, 4.6, "#9aa0a6", { sph: 1 }), B(8.8, 4, 0.8, 7, 8, 2.4, "#8a9098", { sph: "cyl" }), B(9.6, 4.8, 3, 5.4, 6.4, 0.3, "#5fa8d8", { t: "waterT", sph: "cyl" }));
+                for (const y of [5.6, 9.4]) r.push(B(5.4, y, 0.8, 1.2, 1, 7.8, "#8f9a48"), B(5.3, y - 0.1, 8.4, 1.4, 1.2, 0.5, "#6f7a38"));
+                r.push(B(5.6, 5.6, 7.1, 0.8, 4.8, 0.8, "#5a3a28"));
+                for (let s2 = -5; s2 <= 7; s2 += 0.55) { const x = 6 + s2 * Math.cos(a), z = 7.5 + s2 * Math.sin(a), node = Math.abs(s2 + 2) < 0.3 || Math.abs(s2 - 3) < 0.3;
+                  r.push(B(x - 1.05, 6.95, z - 1.05, 2.1, 2.1, 2.1, node ? "#8f9a48" : "A")); }
+                const mx = 6 + 7 * Math.cos(a), mz = 7.5 + 7 * Math.sin(a);
+                r.push(B(mx - 0.7, 7.3, mz - 0.7, 1.4, 1.4, 1.4, "#4a5a2a"));
+                r.push(B(14, 7.2, 0.8, 1.6, 1.6, 13, "A"), B(13.9, 7.1, 13.8, 1.8, 1.8, 0.5, "#8f9a48"), B(12, 7.4, 12.6, 3, 1.3, 1.1, "A"), B(11.9, 7.6, 12.6, 0.4, 0.9, 0.9, "#4a5a2a"));
+                const u = (((t / MV.sozu) % 1) + 1) % 1;
+                if (u < 0.8) { for (let z = mz + 0.7; z < 12.6; z += 0.6) r.push(B(12.2, 7.8, z, 0.45, 0.45, 0.6, "#a8dcff"));
+                  const q = (t * 2.2) % 1; r.push(B(12.15, 7.75, 12.4 - q * Math.max(0.5, 12.4 - mz - 0.7), 0.6, 0.6, 0.6, "#e6f6ff")); }
+                else if (u < 0.9) for (let z = 3.3; z < mz; z += 0.6) r.push(B(mx - 0.4 + (mz - z) * 0.15, 7.6, z, 0.8, 0.8, 0.6, "#a8dcff"));
+                return r; } },
+            ceilfan: { n: "우드 실링팬", c: "가전", L: "c", w: 2, d: 2, A: "#a8774a", anim: 1, tog: "바람", pn: ["나무 날개", "몸체"],
+              b: (on) => { const D = "#3a3430", r = [B(13.5, 13.5, 78.5, 5, 5, 1.5, D, { sph: "cyl" }), B(15.4, 15.4, 66, 1.2, 1.2, 13, D), B(13, 13, 62, 6, 6, 4, D, { sph: "cyl" }), B(13.8, 13.8, 58.8, 4.4, 4.4, 3.6, "#fff1d0", { sph: 1 })],
+                  ang = (on ? mvT() * 3.4 : 0) + 0.4;
+                for (let k = 0; k < 4; k++) { const a = ang + (k * Math.PI) / 2, c = Math.cos(a), sn = Math.sin(a);
+                  for (let s2 = 3; s2 < 5.5; s2 += 0.8) r.push(B(16 + c * s2 - 0.5, 16 + sn * s2 - 0.5, 63.2, 1, 1, 0.5, D));
+                  for (let s2 = 5.5; s2 <= 15; s2 += 0.9) { const wd = 2.4 + (s2 < 7 ? (s2 - 5.5) * 0.4 : 0.6); r.push(B(16 + c * s2 - wd / 2, 16 + sn * s2 - wd / 2, 63.4, wd, wd, 0.5, s2 > 14 ? "a" : "A")); } }
+                return r; } },
+            pungyeong: { n: "풍경 (처마 종)", c: "벽 장식", L: "w", w: 1, d: 1, A: "#5f8a72", anim: 1, pn: ["종", "물고기"],
+              b: (on, it) => { const t = mvT(), id = (it && it.id) || 0, wf = mvW(), th = (0.05 + 0.05 * wf) * Math.sin(t * 1.9 + id) + 0.02 * Math.sin(t * 3.1 + id),
+                  tf = th + 0.12 * wf * Math.sin(t * 2.7 + id + 1), P = 31, sw = (b, a) => ({ ...b, x: b.x + Math.sin(a) * (P - (b.z + b.h / 2)) }), r = [B(6.8, 0, 31, 2.4, 9.4, 1.8, "#6b4a32"), B(7.3, 0, 26.5, 1.4, 1.4, 4.5, "#6b4a32"), B(7.6, 7.6, 30.4, 0.8, 0.8, 0.8, "#3a3a3a")];
+                const bell = [B(7.7, 7.7, 27.4, 0.6, 0.6, 3, "#3a3a3a"), B(7, 7, 26.4, 2, 2, 1.2, "a", { sph: 1 }), B(5.6, 5.6, 21.6, 4.8, 4.8, 5, "A", { sph: "cyl" }), B(5, 5, 20.6, 6, 6, 1.2, "a", { sph: "cyl" })],
+                  fish = [B(7.8, 7.8, 13.8, 0.4, 0.4, 7, "#3a3a3a"), B(7.4, 7.4, 19.2, 1.2, 1.2, 1.6, "#c8a040", { sph: 1 }), B(4.2, 7.5, 10.4, 6.2, 0.8, 3.4, "#c8a040", { sph: 1 }), B(5.6, 7.45, 11.2, 3.6, 0.8, 1.8, "#d8b860", { sph: 1 }),
+                    B(10.1, 7.5, 11.4, 1, 0.8, 1.4, "#b08a30"), B(10.9, 7.5, 10.8, 1, 0.8, 2.6, "#b08a30"), B(11.7, 7.5, 10.2, 1, 0.8, 3.8, "#b08a30"), B(5, 8.3, 12, 0.9, 0.2, 0.9, "#f4efe6"), B(5.2, 8.4, 12.2, 0.45, 0.2, 0.45, "#1e2420")];
+                return r.concat(bell.map((b) => sw(b, th)), fish.map((b) => sw(b, tf))); } },
+            hamsterwheel: { n: "쳇바퀴 햄스터", c: "동물", L: "f", w: 1, d: 1, A: "#c89a6a", anim: 1, pn: ["나무 바퀴", "햄스터"],
+              b: () => { const t = mvT(), run = MV.hamRunning(t), ang = -MV.hamAcc(t) * 5, R = 5.6, cz = 8, r = [B(1, 1, 0, 14, 14, 1, "a"), B(1.5, 1.5, 1, 13, 13, 0.4, "#f0e0b0")];
+                { const [x, y] = FX(8, 8, 0, -2.6); r.push(B(x - 0.7, y - 0.7, 1, 1.4, 1.4, 7.6, "a")); }
+                for (let h = -R; h <= R; h += 0.7) for (let z = -R; z <= R; z += 0.7) if (h * h + z * z <= R * R) { const [x, y] = FX(8, 8, h, -1.8); r.push(B(x - 0.55, y - 0.55, cz + z - 0.55, 1.1, 1.1, 1.1, (Math.floor((h + 9) / 1.4) + Math.floor((z + 9) / 1.4)) % 2 ? "a" : "#a67c52")); }
+                { const [x, y] = FX(8, 8, 0, -1.2); r.push(B(x - 0.8, y - 0.8, cz - 0.8, 1.6, 1.6, 1.6, "#8a8a90", { sph: 1 })); }
+                for (let i = 0; i < 6; i++) { const a = ang + (i / 6) * Math.PI * 2; for (let q = 1; q < R; q += 0.7) { const [x, y] = FX(8, 8, Math.cos(a) * q, -1.4); r.push(B(x - 0.3, y - 0.3, cz + Math.sin(a) * q - 0.3, 0.6, 0.6, 0.6, "A")); } }
+                for (let i = 0; i < 24; i++) { const a = ang + (i / 24) * Math.PI * 2; for (const dp of [-1.2, 0, 1.2]) { const [x, y] = FX(8, 8, Math.cos(a) * R, dp); r.push(B(x - 0.45, y - 0.45, cz + Math.sin(a) * R - 0.45, 0.9, 0.9, 0.9, i % 2 ? "A" : "#e6c79a")); } }
+                const bob = run ? Math.abs(Math.sin(t * 14)) * 0.45 : Math.sin(t * 2) * 0.12, z0 = 2.8 + bob, lg = run ? Math.sin(t * 28) * 0.8 : 0, H = "#f3b062", at = (h, dp) => FX(8, 8, h, dp);
+                const [bx, by] = at(0.4, 0), [hx, hy] = at(-2.2, 0.2), [e1x, e1y] = at(-1.6, -1), [e2x, e2y] = at(-1.6, 1.1), [ex, ey] = at(-3, 1.2), [nx, ny] = at(-3.6, 0.3), [f1x, f1y] = at(-1.2 + lg, 0.9), [f2x, f2y] = at(1.8 - lg, 0.9), [tx, ty] = at(1.2, 1.6);
+                r.push(B(bx - 2.3, by - 2.3, z0, 4.6, 4.6, 3.4, H, { sph: 1 }), B(tx - 1.2, ty - 1.2, z0 + 0.3, 2.4, 2.4, 2.2, "#fff4e4", { sph: 1 }), B(hx - 1.5, hy - 1.5, z0 + 0.9, 3, 3, 2.8, H, { sph: 1 }),
+                  B(e1x - 0.5, e1y - 0.5, z0 + 3.2, 1, 1, 1, "#e88f60", { sph: 1 }), B(e2x - 0.5, e2y - 0.5, z0 + 3.2, 1, 1, 1, "#e88f60", { sph: 1 }), B(ex - 0.3, ey - 0.3, z0 + 2.2, 0.6, 0.6, 0.6, "#222222"),
+                  B(nx - 0.3, ny - 0.3, z0 + 1.5, 0.6, 0.6, 0.6, "#ff8a9a"), B(f1x - 0.4, f1y - 0.4, 2.3, 0.8, 0.8, 0.6, "#ffb0b8"), B(f2x - 0.4, f2y - 0.4, 2.3, 0.8, 0.8, 0.6, "#ffb0b8"));
+                r.push(B(11.8, 2.2, 1.4, 2.6, 2.6, 0.9, "#e8e4dc", { sph: "cyl" }), B(12.2, 2.6, 2.1, 1.8, 1.8, 0.5, "#d0a050", { sph: 1 }));
+                return r; } },
+            bubblemachine: { n: "비눗방울 기계", c: "놀이·취미", L: "f", w: 1, d: 1, A: "#8fd5c0", anim: 1, tog: "켜기", pn: ["몸체", "비눗물 통"],
+              b: (on, it) => { const t = mvT(), id = (it && it.id) || 0, r = [B(4, 3.5, 0, 8, 8, 6, "A"), B(4, 3.5, 6, 8, 8, 1.8, "A", { sph: "dome" }), B(4.2, 11.5, 0, 7.6, 2, 1.4, "#ffb0c4"), B(7.5, 7, 7.6, 1, 1, 1.2, "#ffffff", { sph: 1 }), B(5.4, 11.45, 1.6, 5.2, 0.2, 4, "#e8f6f2")];
+                const wa2 = on ? t * 2 : 0; for (let i = 0; i < 10; i++) { const a = wa2 + (i / 10) * Math.PI * 2; r.push(B(8 + Math.cos(a) * 2.1 - 0.4, 11.6, 3.6 + Math.sin(a) * 2.1 - 0.4, 0.8, 0.5, 0.8, i % 2 ? "#ff8ab0" : "#ffd0e0")); }
+                if (on) for (let i = 0; i < 9; i++) { const q = (t * 0.2 + i * 0.618 + id * 0.1) % 1; if (q > 0.93) continue; const sz = 2.4 + (i % 3) * 0.7,
+                    x = 8 + ((i % 3) - 1) * 3 + Math.sin(t * 1.3 + i) * 2 + q * 4, y = 13 + q * 4 + Math.cos(t + i) * 1.2, z = 5 + q * 40;
+                  r.push(B(x - sz / 2, y - sz / 2, z, sz, sz, sz, i % 2 ? "#cfeeff" : "#ecdcff", { sph: 1, e: 1 }), B(x - sz * 0.15, y + sz * 0.2, z + sz * 0.55, sz * 0.3, sz * 0.3, sz * 0.3, "#ffffff", { e: 1 })); }
+                return r; } },
+            gardenwindmill: { n: "정원 풍차", c: "정원·물", L: "f", w: 1, d: 1, A: "#a8774a", anim: 1, pn: ["나무 탑", "날개 천"],
+              b: (on, it) => { const t = mvT(), id = (it && it.id) || 0, r = [];
+                for (let i = 0; i < 10; i++) { const hw = 5.2 - i * 0.24; r.push(B(7 - hw, 7 - hw, i * 2, hw * 2, hw * 2, 2, i % 2 ? "a" : "A")); }
+                r.push(B(3.9, 3.9, 20, 6.2, 6.2, 3.4, "#7a4a34", { sph: "dome" }), B(5.8, 11.7, 0, 2.4, 0.4, 4.4, "#5a3a28"), B(11.7, 5.8, 0, 0.4, 2.4, 4.4, "#5a3a28"), B(6.3, 10.3, 10, 1.4, 0.3, 2, "#f4e4b0"), B(10.3, 6.3, 10, 0.3, 1.4, 2, "#f4e4b0"));
+                for (let dp = 3; dp <= 6.6; dp += 0.6) { const [x, y] = FX(7, 7, 0, dp); r.push(B(x - 0.6, y - 0.6, 16.4, 1.2, 1.2, 1.2, "#5a3a28")); }
+                const C = FX(7, 7, 0, 7.2), ang = t * 0.8 * mvW() + id;
+                for (let k = 0; k < 4; k++) { const a = ang + (k * Math.PI) / 2, c = Math.cos(a), sn = Math.sin(a);
+                  for (let s2 = 0.8; s2 <= 8.4; s2 += 0.45) { const [x, y] = FX(C[0], C[1], c * s2); r.push(B(x - 0.4, y - 0.4, 17 + sn * s2 - 0.4, 0.8, 0.8, 0.8, "#5a3a28")); }
+                  for (let s2 = 2.6; s2 <= 8.4; s2 += 0.45) for (let kk = 0.6; kk <= 2.9; kk += 0.45) { const [x, y] = FX(C[0], C[1], c * s2 - sn * kk, -0.3); r.push(B(x - 0.35, y - 0.35, 17 + sn * s2 + c * kk - 0.35, 0.7, 0.7, 0.7, (Math.round(s2 * 2) + Math.round(kk * 2)) % 2 ? "#f4efe6" : "#ebe2d2")); } }
+                const [hx, hy] = FX(C[0], C[1], 0, 0.3); r.push(B(hx - 0.9, hy - 0.9, 16.1, 1.8, 1.8, 1.8, "#3a2a20", { sph: 1 }));
+                return r; } },
+            pinwheelpot: { fw: 1, fd: 1, n: "바람개비 화분", c: "정원·물", L: "f", w: 1, d: 1, A: "#d9774a", anim: 1, pn: ["화분", "바람개비"],
+              b: (on, it) => { const t = mvT(), id = (it && it.id) || 0, r = [B(1.5, 1.5, 0, 5, 5, 4, "A", { sph: "cyl" }), B(1.2, 1.2, 3.6, 5.6, 5.6, 1, "a", { sph: "cyl" }), B(2, 2, 4.3, 4, 4, 0.4, "#5a3a28", { sph: "cyl" }),
+                  B(2, 2.4, 4.5, 2, 2, 1.6, "#6aa84f", { sph: 1 }), B(4.2, 3.6, 4.5, 1.8, 1.8, 1.4, "#7cc060", { sph: 1 }), B(3.6, 3.6, 4.5, 0.8, 0.8, 13.5, "#e8e0d0")],
+                  ang = t * 3.2 * mvW() + id, cols = ["#ff6b6b", "#ffd93b", "#4dabf7", "#69db7c"];
+                for (let k = 0; k < 4; k++) { const a = ang + (k * Math.PI) / 2, c = Math.cos(a), sn = Math.sin(a);
+                  for (let s2 = 0.5; s2 <= 5; s2 += 0.35) for (let kk = 0; kk <= (5 - s2) * 0.75 + 0.3; kk += 0.35) r.push(B(4 + c * s2 - sn * kk - 0.4, 5, 18.4 + sn * s2 + c * kk - 0.4, 0.8, 0.4, 0.8, cols[k])); }
+                r.push(B(3.5, 5.2, 17.9, 1, 0.8, 1, "#f4efe6", { sph: 1 }));
+                return r; } },
+            drinkbird: { fw: 1, fd: 1, n: "물 마시는 새", c: "탁상 소품", L: "f", w: 1, d: 1, A: "#e8505a", anim: 1, pn: ["머리", "몸통 유리"],
+              b: () => { const t = mvT(), f = MV.birdA(t), dx = Math.sin(f), dz = Math.cos(f), at = (s2) => [3 + dx * s2, 6.6 + dz * s2], r = [B(0.8, 1.6, 0, 3.6, 4.8, 0.6, "#d8dce0")];
+                for (const y of [1.9, 5.3]) r.push(B(2.6, y, 0.6, 0.8, 0.8, 6.2, "#d8dce0"));
+                r.push(B(5.2, 2.3, 0, 2.8, 3.4, 2.9, "#f4efe6", { sph: "cyl" }), B(5.5, 2.6, 2.8, 2.2, 2.8, 0.2, "#7fc4f0", { sph: "cyl" }));
+                const [bx, bz] = at(-2.5); r.push(B(bx - 1.5, 2.5, bz - 1.5, 3, 3, 3, "#5aa0e8", { sph: 1 }));
+                for (let s2 = -1.2; s2 <= 3.4; s2 += 0.4) { const [x, z] = at(s2); r.push(B(x - 0.55, 3.45, z - 0.55, 1.1, 1.1, 1.1, s2 < 0.8 ? "#8cc8f8" : "#e4f4ff")); }
+                const [hx, hz] = at(4.8), [tx, tz] = at(6.6); r.push(B(hx - 1.6, 2.4, hz - 1.6, 3.2, 3.2, 3.2, "A", { sph: 1 }), B(hx + dz * 1.8 - 0.6, 3.4, hz - dx * 1.8 - 0.5, 1.4, 1.2, 1, "#f0b030"),
+                  B(hx + dz * 0.6 - 0.35, 5.5, hz + 0.4, 0.7, 0.2, 0.7, "#222222"), B(tx - 0.8, 3.2, tz - 0.4, 1.6, 1.6, 1.2, "#3a3440"));
+                return r; } },
+            grandclock: { n: "괘종시계", c: "소품", L: "f", w: 1, d: 1, A: "#6b4a32", anim: 1, pn: ["나무 몸통", "장식"],
+              b: () => { const G = "#c8a060", th = 0.2 * Math.cos(Math.PI * mvT()), r = [B(1.5, 2.5, 0, 13, 11, 4, "a"), B(3, 3.5, 4, 10, 8.5, 24, "A"), B(4.4, 11.9, 7, 7.2, 0.3, 17, G), B(5, 12.05, 7.6, 6, 0.3, 15.8, "#2a1e18"),
+                  B(2, 2.5, 28, 12, 11, 13, "A"), B(1.4, 2, 41, 13.2, 12, 1.6, "a"), B(7, 7, 42.6, 2, 2, 2, G, { sph: 1 }), B(3.6, 13.5, 30.1, 8.8, 0.3, 8.8, G), B(4, 13.6, 30.5, 8, 0.4, 8, "#f4efe6", { t: "rclock" })];
+                const L = 12.5, bx = 8 + Math.sin(th) * L, bz = 23 - Math.cos(th) * L; seg(r, 8, 12.5, 23, bx, 12.5, bz, 0.4, G, 0.5);
+                r.push(B(bx - 1.5, 12.25, bz - 1.5, 3, 0.7, 3, "#e0b850", { sph: 1 }), B(7.4, 12.2, 22.6, 1.2, 0.6, 1.2, G));
+                return r; } },
+          });
+        }
         // ── 반려동물 무늬 ──
         const PATS = {
           robot: {
@@ -14940,6 +15070,98 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
         };
         const PRESETS = [
           {
+            n: "식물 온실 거실",
+            d: "원목 벽·통유리 아래 식물 가득한 거실과 등나무 정원",
+            wall: 6,
+            floor: 12,
+            hour: 15,
+            ny: 9,
+            mainWalls: { R: "glass" },
+            extra: [{ dir: "S", name: "등나무 정원", nx: 10, ny: 5, outdoor: 1, link: "none", floor: 28, items: [
+              ["wisteriapergola", 0, 0], ["wisteriapergola", 2, 0], ["wisteriapergola", 0, 2], ["wisteriapergola", 2, 2],
+              ["rattanchair", 0.5, 1], ["cafetable", 2, 1.5, { id: "gt" }], ["teacup", 2.2, 1.7, { on: "gt" }],
+              ["lushbed", 5, 0, { rw: 3 }], ["flowerbed", 5, 3], ["lushbed", 7, 3.5, { rw: 3 }], ["gardenlamp", 9, 0], ["hydrangea", 9, 2], ["birdhouse", 4.5, 4],
+            ] }],
+            items: [
+              ["wallbed", 1, 1, { side: "L", rw: 3 }],
+              ["frame", 6, 2, { side: "L" }],
+              ["walllamp", 8, 2, { side: "L" }],
+              ["fiddlefig", 0, 0],
+              ["ladderstand", 1.2, 0],
+              ["ivytrellis", 4, 0],
+              ["areca", 5.5, 0],
+              ["banana", 9, 0],
+              ["lemontree", 9, 3],
+              ["woodstand", 9, 6.5],
+              ["rug", 3, 3, { col: "#c9a27a" }],
+              ["rattanchair", 2.5, 2.2],
+              ["rattanchair", 6.2, 2.2],
+              ["coffeetable", 4, 3.5, { id: "ct" }],
+              ["eucalyptus", 4.2, 3.6, { on: "ct" }],
+              ["teapot", 5, 3.6, { on: "ct" }],
+              ["sofa", 3.5, 6],
+              ["pampas", 0, 3],
+              ["floorlamp", 0, 5],
+              ["herbcrate", 0, 7.5],
+              ["hangpothos", 7.5, 1],
+              ["hangpothos", 2, 6.5],
+              ["cat", 6, 7.5],
+            ],
+          },
+          {
+            n: "우드 복층 작업실",
+            d: "원목 작업실 위 난간 다락 침실, 옆에 한 단 높은 통유리 거실",
+            wall: 22,
+            floor: 19,
+            hour: 17,
+            extra: [
+              { dir: "U", name: "다락 침실", nx: 10, ny: 5, walls: { S: "rail" }, stair: { style: "straight", run: 5, at: "left" }, items: [
+                ["window", 6, 1],
+                ["bed", 0.2, 0, { id: "bd", col: "#c9a27a" }],
+                ["nightstand", 2.2, 0, { id: "ns" }],
+                ["tablelamp", 2.2, 0, { on: "ns" }],
+                ["bookshelf", 4, 0],
+                ["woodstand", 8.5, 0],
+                ["roundrug", 5, 2, { col: "#e9dfc7" }],
+                ["railbed", 3.5, 4, { rw: 3 }],
+                ["railbed", 7.5, 4, { rw: 2 }],
+              ] },
+              { dir: "E", name: "통유리 거실", nx: 6, ny: 10, lift: 16, link: "none", walls: { R: "glass" }, items: [
+                ["bigplant", 5, 0],
+                ["roundrug", 1.5, 3.5, { col: "#c9a27a" }],
+                ["armchair", 1.5, 2],
+                ["armchair", 3.5, 2],
+                ["roundtable", 2.5, 4, { id: "rt" }],
+                ["mug", 2.7, 4.2, { on: "rt" }],
+                ["floorlamp", 5, 4],
+                ["lushbed", 1, 8.5, { rw: 3 }],
+                ["fiddlefig", 5, 8.5],
+              ] },
+            ],
+            items: [
+              ["window", 2, 1, { side: "L" }],
+              ["frame", 6, 2, { side: "L" }],
+              ["bigwindow", 3, 1],
+              ["wallshelf", 7, 2],
+              ["desk", 3, 0, { id: "dk" }],
+              ["officechair", 3.5, 1.2],
+              ["desklamp", 3.2, 0, { on: "dk" }],
+              ["notebook", 4.2, 0.2, { on: "dk" }],
+              ["laddershelf", 5.5, 0],
+              ["snakeplant", 7.6, 0],
+              ["rug", 4, 4, { col: "#b07d52" }],
+              ["sofa", 4.5, 6],
+              ["coffeetable", 5, 4.5, { id: "ct" }],
+              ["teapot", 5.2, 4.6, { on: "ct" }],
+              ["floorlamp", 3, 4],
+              ["lowshelf", 6, 8, { id: "ls" }],
+              ["turntable", 6.2, 8.1, { on: "ls" }],
+              ["ladderstand", 3.5, 8.2],
+              ["areca", 8, 8],
+              ["cat", 5, 3],
+            ],
+          },
+          {
             n: "물의 정원",
             d: "연못과 분수, 작은 모래 정원과 찻자리",
             wall: 4,
@@ -15207,14 +15429,24 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
           if (!p.extra && !p.more) return;
           houseSync();
           const main = St.rooms.find((r) => r.z === 0) || St.rooms[0];
+          if (p.mainWalls) Object.assign(main.walls, p.mainWalls);
+          if (p.mainLift) main.lift = p.mainLift;
           if (p.more) presetPlace(main, p.more);
+          const ups = [];
           for (const ex of p.extra || []) {
             const id = St.nextRoom || Math.max(...St.rooms.map((r) => r.id)) + 1; St.nextRoom = id + 1;
-            const r = { id, name: ex.name || `방 ${id}`, x: main.x + (ex.dir === "E" ? main.nx : 0), y: main.y + (ex.dir === "S" ? main.ny : 0), z: 0, nx: ex.nx, ny: ex.ny, items: [], nid: 1,
+            const r = { id, name: ex.name || `방 ${id}`, x: main.x + (ex.dir === "E" ? main.nx : 0) + (ex.dx || 0), y: main.y + (ex.dir === "S" ? main.ny : 0) + (ex.dy || 0), z: ex.dir === "U" ? main.z + 76 : 0, nx: ex.nx, ny: ex.ny, items: [], nid: 1,
               wall: ex.wall ?? main.wall, floor: ex.floor ?? main.floor, wallC: ex.wallC ?? main.wallC, floorC: ex.floorC ?? null, rail: main.rail || "white", walls: {}, open: {}, outdoor: !!ex.outdoor };
             if (ex.outdoor && ex.floor == null) { const g = FLOORS.findIndex((f) => f && f.n === "잔디"); if (g >= 0) { r.floor = g; r.floorC = null; } }
+            if (ex.walls) Object.assign(r.walls, ex.walls);
+            if (ex.lift) r.lift = ex.lift;
+            if (ex.dir === "U") { r.stack = "full"; if (ex.stair) { r.stairStyle = ex.stair.style || "straight"; r.stairRun = ex.stair.run || 5; ups.push([r, ex.stair]); } else r.noStair = true; }
             St.rooms.push(r);
-            if (ex.link) main.walls[ex.dir] = ex.link;
+            if (ex.link && ex.dir !== "U") { main.walls[ex.dir] = ex.link; r.walls[hOpp[ex.dir]] = ex.link; }
+            hMemo = null;
+            // 계단 자리를 먼저 정해 두어야 그 자리에 가구가 놓이지 않는다
+            for (const [u, st] of ups.splice(0)) { const opts = hStairOptions(main, u).filter((o) => !o.hole);
+              if (opts.length) { const o = opts.sort((a, b) => st.at === "right" ? b.x - a.x || b.y - a.y : a.x - b.x || a.y - b.y)[0]; u.stair = { ...o, x: o.x - main.x, y: o.y - main.y }; } hMemo = null; }
             presetPlace(r, ex.items || []);
           }
           houseRestore(main); NX = main.nx; NY = main.ny;
@@ -17087,7 +17319,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
         const SND = {
           fire:   { n: "장작 타는 소리", k: ["fireplace", "campfire"], on: 1, v: 0.9 },
           heater: { n: "전기난로 웅웅", k: ["heater"], on: 1, v: 0.7 },
-          clock:  { n: "시계 째깍째깍", k: ["clock", "deskclock", "bigclock", "cuckoo", "worldclocks"], v: 0.6 },
+          clock:  { n: "시계 째깍째깍", k: ["clock", "deskclock", "bigclock", "cuckoo", "worldclocks", "grandclock"], v: 0.6 },
           sand:   { n: "모래시계 사르르", k: ["hourglass"], v: 0.6 },
           aqua:   { n: "어항 보글보글", k: ["fishtank", "aquacolumn", "aquatable", "fishbowl"], v: 0.45 },
           water:  { n: "졸졸 물소리", k: ["fountain", "wallfountain", "creekbridge", "pond", "lilyjar", "birdbath", "waterfall", "waterwheel"], v: 0.5 },
@@ -17096,7 +17328,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
           printer: { n: "프린터 지지직", k: ["printer"], on: 1, v: 0.45, note: "켜면 한 장 뽑고 꺼져요" },
           phone:  { n: "전화벨 따르릉", k: ["phonebooth"], on: 1, v: 0.35, note: "켜 두면 가끔 울려요" },
           washer: { n: "세탁기 빨래 도는 소리", k: ["washer"], v: 0.45, note: "철썩철썩 물 도는 소리 + 낮은 모터" },
-          fan:    { n: "선풍기 바람", k: ["fan", "airpurifier", "wallfan"], on: 1, v: 0.75 },
+          fan:    { n: "선풍기 바람", k: ["fan", "airpurifier", "wallfan", "ceilfan"], on: 1, v: 0.75 },
           aircon: { n: "에어컨 바람", k: ["standac", "wallac"], on: 1, v: 0.6 },
           spooky: { n: "할로윈 소리", k: ["hwbat", "ghost"], v: 0.5, note: "박쥐가 날 때·유령이 나타날 때" },
           hum:    { n: "냉장고 웅웅", k: ["fridge"], v: 0.3 },
@@ -17128,6 +17360,14 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
           leaves: { n: "잎사귀 사각사각", k: ["bamboo", "palm", "bigplant", "olivetree", "paradise", "plantpartition", "hedge", "shrub", "rosearch", "hydrangea", "flowerbed", "fern"], v: 0.6, note: "바람이 불거나 선풍기가 돌 때 더 자주" },
           pages:  { n: "책장 넘기는 소리", k: ["books", "bookshelf", "bookstack", "rotatingbookcase", "tallshelf"], v: 0.55 },
           cafe:   { n: "먼 카페 웅성웅성", k: ["homebar", "cafetable", "menuboard"], v: 0.5 },
+          metro:  { n: "메트로놈 똑딱", k: ["metronome"], v: 0.5, note: "음악과 같은 박자(72bpm)로 쳐요" },
+          cradle: { n: "뉴턴의 요람 딱딱", k: ["newtoncradle"], v: 0.45 },
+          sozu:   { n: "대나무 물받이 딱!", k: ["shishiodoshi"], v: 0.7, note: "물이 차면 기울어 쏟고, 돌아오며 돌을 딱 쳐요" },
+          pung:   { n: "풍경 댕그랑", k: ["pungyeong"], v: 0.55, note: "바람 불면 더 자주" },
+          hamster: { n: "쳇바퀴 도는 소리", k: ["hamsterwheel"], v: 0.5, note: "햄스터가 달릴 때만" },
+          bubble: { n: "비눗방울 뽁뽁", k: ["bubblemachine"], on: 1, v: 0.5 },
+          mill:   { n: "풍차·바람개비 도는 소리", k: ["gardenwindmill", "pinwheelpot"], v: 0.5, note: "바람 세기를 따라요" },
+          dbird:  { n: "물 마시는 새 톡", k: ["drinkbird"], v: 0.5 },
           zen:    { n: "모래 정원 사락사락", k: ["zengarden"], v: 0.55 },
         };
         const RS_WET = new Set(["aqua", "water", "drip"]);
@@ -17440,7 +17680,7 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
           },
           clock: {
             tick(v, now, ahead) {
-              const deep = rsHas(v, "bigclock", "cuckoo"), out = v.g;
+              const deep = rsHas(v, "bigclock", "cuckoo", "grandclock"), out = v.g;
               rsGrid(v, now, ahead, 1, (t) => {
                 const tock = Math.round(t) % 2, p = tock ? 0.8 : 1;
                 if (deep) { rsBurst(out, t, 0.035, 0.7, "bandpass", 1400 * p, 3, 0.001); rsBlip(out, t, "sine", 880 * p, 860 * p, 0.06, 0.16, 0.001); }
@@ -17454,6 +17694,12 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
                   const t = now + 0.4 + i * 1.15;
                   rsBlip(out2, t, "triangle", 760, 740, 0.22, 0.3, 0.02); rsBlip(out2, t + 0.3, "triangle", 620, 600, 0.36, 0.26, 0.02); rsPing(cu, t);
                 }
+              }
+              const gcl = v.srcs.find((it) => it.k === "grandclock");
+              if (v.st.h != null && hh !== v.st.h && gcl && now - (v.st.gc || -99) > 30) {
+                v.st.gc = now; const n = hh % 12 || 12, o2 = rsAt(v, gcl, 30), mel = [68, 66, 64, 59, 64, 66, 68, 64];
+                mel.forEach((m, i) => rsBell(o2, rsMf(m), now + 0.3 + i * 0.7, 0.16, 2.2));
+                for (let i = 0; i < n; i++) { const t2 = now + 6.4 + i * 1.6; rsBell(o2, rsMf(45), t2, 0.32, 3.4); rsBell(o2, rsMf(57), t2, 0.08, 2); }
               }
               v.st.h = hh;
             },
@@ -17587,6 +17833,101 @@ item('towelrail','furniture','수건 사다리','걸쳐 둔 수건의 길이와 
           },
           // 악기 소리는 rsRecital이 곡 단위로 번갈아 연주한다
           piano: {}, guitar: {}, cello: {}, xylo: {}, drum: {}, violin: {}, harp: {}, flute: {}, organ: {}, bass: {}, musicbox: {},
+
+          metro: {
+            tick(v, now, ahead) {
+              rsGrid(v, now, ahead, MV.beat, (t) => {
+                const one = Math.round(t / MV.beat) % 4 === 0, out = rsAt(v, rsSrc(v), 2);
+                rsBurst(out, t, 0.014, 0.45, "bandpass", one ? 2700 : 1900, 4, 0.0006);
+                rsBlip(out, t, "sine", one ? 1760 : 1250, one ? 1700 : 1210, 0.03, 0.1, 0.001);
+              });
+            },
+          },
+          cradle: {
+            tick(v, now, ahead) {
+              rsGrid(v, now, ahead, MV.cradle / 2, (t) => {
+                const out = rsAt(v, rsSrc(v), 2);
+                rsBurst(out, t, 0.012, 0.5, "highpass", 3200, 0.8, 0.0005);
+                rsBlip(out, t, "sine", 2650, 2600, 0.06, 0.08, 0.0008); rsBlip(out, t, "sine", 4100, 4050, 0.03, 0.03, 0.0008);
+              });
+            },
+          },
+          sozu: {
+            init(v) { rsLoop(v, wa.noise, [rsFilt("bandpass", 2900, 1.4)], 0.012); },
+            tick(v, now, ahead) {
+              rsGrid(v, now, ahead, MV.sozu, (t) => {
+                const out = rsAt(v, rsSrc(v), 12), C = MV.sozu, k = t + 0.92 * C;
+                rsBurst(out, t + 0.79 * C, 0.6, 0.12, "bandpass", 1300, 0.7, 0.08);
+                rsBurst(out, k, 0.05, 0.9, "bandpass", 820, 5, 0.0008);
+                rsBlip(out, k, "triangle", 620, 560, 0.12, 0.35, 0.001); rsBlip(out, k, "sine", 1240, 1200, 0.06, 0.1, 0.001);
+                rsBurst(out, k + 0.2, 0.05, 0.14, "bandpass", 800, 5, 0.001); rsBlip(out, k + 0.2, "triangle", 610, 560, 0.1, 0.05, 0.001);
+              });
+              if (!v.st.dn || v.st.dn < now) v.st.dn = now + 0.1;
+              while (v.st.dn < now + ahead) { const t = v.st.dn, u = ((t / MV.sozu) % 1 + 1) % 1;
+                if (u < 0.78) rsBlip(v.g, t, "sine", rsR(1300, 1900), rsR(2000, 2600), 0.04, 0.035, 0.004);
+                v.st.dn += rsR(0.25, 0.55); }
+            },
+          },
+          pung: {
+            tick(v, now, ahead) {
+              rsSched(v, now, ahead, (t, first) => {
+                if (!first) {
+                  const out = rsAt(v, rsSrc(v), 8), f = rsR(1120, 1320);
+                  rsBell(out, f, t, 0.13, 2.8); rsBlip(out, t, "sine", f * 2.41, f * 2.41, 1.1, 0.035, 0.001);
+                  if (Math.random() < 0.4) rsBell(out, f * 0.998, t + rsR(0.3, 0.5), 0.06, 2.2);
+                }
+                const wind = (WEATHER_SOUND[wa.mode] || [0])[0] + (RV.get("fan") ? 0.12 : 0);
+                return Math.max(2, rsR(6, 14) - wind * 30);
+              });
+            },
+          },
+          hamster: {
+            tick(v, now, ahead) {
+              rsSched(v, now, ahead, (t) => {
+                if (!MV.hamRunning(t)) return 0.25;
+                const out = rsAt(v, rsSrc(v), 2), rot = Math.floor((MV.hamAcc(t) * 5) / (Math.PI * 2));
+                rsBurst(out, t, 0.008, rsR(0.06, 0.13), "bandpass", rsR(2600, 4000), 1.2, 0.0006);
+                if (rot !== v.st.rot) { v.st.rot = rot; rsBlip(out, t, "sine", 2400, 2750, 0.08, 0.06, 0.01); rsBurst(out, t, 0.04, 0.12, "bandpass", 1100, 3, 0.002); }
+                return rsR(0.07, 0.1);
+              });
+            },
+          },
+          bubble: {
+            init(v) { rsOsc(v, "sine", 118, 0.018); rsLoop(v, wa.noise, [rsFilt("bandpass", 420, 0.8)], 0.012); },
+            tick(v, now, ahead) {
+              rsSched(v, now, ahead, (t, first) => {
+                if (!first) { const out = rsAt(v, rsSrc(v), 2), f = rsR(1300, 2300); rsBlip(out, t, "sine", f, f * 1.7, 0.025, 0.06, 0.002); }
+                return rsR(0.25, 1.1);
+              });
+            },
+          },
+          mill: {
+            init(v) { v.st.fl = rsLoop(v, wa.noise, [rsFilt("bandpass", 950, 0.6)], 0); v.st.lf = rsLfo(v, 11, 0, v.st.fl.gain); },
+            scan(v) { const pw = rsHas(v, "pinwheelpot"), w = (() => { try { return windNow(); } catch { return 1; } })(); v.st.fl.gain.setTargetAtTime(pw ? 0.012 * w : 0, AC.currentTime, 0.5); },
+            tick(v, now, ahead) {
+              if (!rsHas(v, "gardenwindmill")) { v.next = 0; return; }
+              rsSched(v, now, ahead, (t, first) => {
+                const w = (() => { try { return windNow(); } catch { return 1; } })(), q = Math.PI / 2 / Math.max(0.2, 0.8 * w);
+                if (!first) {
+                  const out = rsAt(v, v.srcs.find((it) => it.k === "gardenwindmill"), 4), d = 0.5, s0 = AC.createBufferSource(), bp = rsFilt("bandpass", 260, 3), g = AC.createGain();
+                  s0.buffer = wa.noise; bp.frequency.setValueAtTime(260, t); bp.frequency.linearRampToValueAtTime(340, t + d);
+                  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.3, t + d * 0.4); g.gain.linearRampToValueAtTime(0, t + d);
+                  rsChain(s0, bp, g, out); s0.start(t, Math.random() * 3); s0.stop(t + d + 0.02);
+                  rsBurst(out, t + q * 0.5, 0.35, 0.04, "highpass", 700, 0.6, 0.12);
+                }
+                return q;
+              });
+            },
+          },
+          dbird: {
+            tick(v, now, ahead) {
+              rsGrid(v, now, ahead, MV.bird, (t) => {
+                const out = rsAt(v, rsSrc(v), 9), k = t + 0.86 * MV.bird;
+                rsBurst(out, k, 0.01, 0.25, "bandpass", 3000, 2, 0.0006); rsBlip(out, k, "sine", 2100, 2000, 0.05, 0.09, 0.001); rsBlip(out, k, "sine", 3400, 3400, 0.35, 0.02, 0.001);
+                rsBlip(out, k + 0.05, "sine", 900, 1500, 0.03, 0.03, 0.003);
+              });
+            },
+          },
           chime: {
             tick(v, now, ahead) {
               rsSched(v, now, ahead, (t, first) => {
@@ -20254,9 +20595,13 @@ if(style==='floating'){
                   ax?put(x+across-1,y+v0,z,0.8,SQ+0.2,12,'#bfe8e2',ID,null,{gl:0.3}):put(x+v0,y+across-1,z,SQ+0.2,0.8,12,'#bfe8e2',ID,null,{gl:0.3});
                   box(across-1.2,v0,z+11.6,1.4,SQ+0.2,1.2,M.rail);}
               }else if(style==='ladder'){
-                const q0=along-6,uL=across*.2,uR=across*.8-2,v=vAt(q0)-(sign<0?2:0);
-                box(uL,v,0,2,2,rise+6,M.post);box(uR,v,0,2,2,rise+6,M.post);
-                for(let i=1;i<=13;i++)box(uL+2,v+0.4,i*rise/13-1,uR-uL-2,1.2,1.4,M.tread);
+                // 위층 가장자리에 기대 선 사다리: 아래가 12px 앞으로 나오고, 옆대는 1px씩 쌓아 매끈한 사선, 위끝은 고리로 걸친다
+                const uL=across*.22,uR=across*.78-2,qb=Math.max(0,along-13),qt=along-1.5,H=rise+5,RAIL='#9c6c46',RUNG='#c9935e';
+                const qAt=(z)=>qb+(qt-qb)*z/H;
+                for(let z=0;z<H;z++){const v=vAt(qAt(z+0.5))-(sign<0?1.8:0);box(uL,v,z,2,1.8,1.05,RAIL);box(uR,v,z,2,1.8,1.05,RAIL);}
+                const nR=Math.max(5,Math.round(rise/6.5));
+                for(let i=1;i<=nR;i++){const z=i*rise/(nR+0.6),v=vAt(qAt(z))-(sign<0?1.4:0);box(uL+1.6,v+0.2,z-0.7,uR-uL-1.2,1.4,1.4,RUNG);}
+                for(const u of [uL,uR]){const v=vAt(qt)-(sign<0?1.8:0);box(u,v,H-1,2,sign<0?-0:3,1.2,'#3e3a3a');}
               }else{
                 const n=Math.max(6,Math.round(rise/4.8)),sq=along/n;for(let i=0;i<n;i++)step(0,across,i*sq,(i+1)*sq,(i+1)*rise/n);
                 { const q=along*0.55,z=rise*0.55-TH; box(1,vAt(q)-1,0,2,2,z,M.post); box(across-3,vAt(q)-1,0,2,2,z,M.post); }
@@ -20478,7 +20823,7 @@ if(style==='floating'){
         }
         const hPetMaps=new Map(),hPetCooldown=new WeakMap(),hPetTrips=new Map();let hPetLast=0;
         function hWithRoom(r,fn){const old={St,NX,NY,WH,PS,drag,sel,housePassive,hMemo};try{St={...St,...r,active:r.id};NX=r.nx;NY=r.ny;WH=hHeight(r);PS=hPetMaps.get(r.id)||new Map();hPetMaps.set(r.id,PS);drag=sel=null;housePassive=true;hMemo=null;return fn();}finally{({St,NX,NY,WH,PS,drag,sel,housePassive,hMemo}=old);}}
-        function hTripPoint(trip,t){const s=trip.st,up=St.rooms.find(r=>r.id===s.up),style=up?.stairStyle||'straight',a=trip.ascending?t:1-t,along=s.sign>0?a:1-a,axis=s.axis==='x';let x=s.x+(axis?s.w*along:s.w/2),y=s.y+(axis?s.d/2:s.d*along);if(style==='ladder'){x=s.x+(axis?s.w*(s.sign>0?.95:.05):s.w/2);y=s.y+(axis?s.d/2:s.d*(s.sign>0?.95:.05));}else if(style==='spiral'){const acr=axis?s.d:s.w,run=axis?s.w:s.d,R=Math.min(acr,run)/2-1/16,cvv=s.sign<0?R+1/16:run-R-1/16,angle=(axis?(s.sign<0?Math.PI:0):(s.sign<0?-Math.PI/2:Math.PI/2))-(1-a)*Math.PI*2*.95,rad=R*.6,u=acr/2+Math.cos(angle)*rad,v=cvv+Math.sin(angle)*rad;x=s.x+(axis?v:u);y=s.y+(axis?u:v);}else if(style==='y'){const across=axis?s.d:s.w,run=axis?s.w:s.d,L=Math.min(14/16,run*.25),q=a<.45?run-(run-L)*a/.45:a<.55?L/2:L+(run-L)*(a-.55)/.45,u=a<.45?across*.5:a<.55?across*(.5-.35*(a-.45)/.1):across*.15,v=s.sign<0?run-q:q;x=s.x+(axis?v:u);y=s.y+(axis?u:v);}else if(style==='corner'){const across=axis?s.d:s.w,run=axis?s.w:s.d,L=Math.min(1,run*.28),q=a<.45?run-(run-L)*a/.45:a<.55?L/2:L+(run-L)*(a-.55)/.45,u=a<.45?across*.25:a<.55?across*(.25+.5*(a-.45)/.1):across*.75,v=s.sign<0?run-q:q;x=s.x+(axis?v:u);y=s.y+(axis?u:v);}return {x,y,z:hRise(s)*a};}
+        function hTripPoint(trip,t){const s=trip.st,up=St.rooms.find(r=>r.id===s.up),style=['straight','floating','ladder'].includes(up?.stairStyle)?up.stairStyle:'straight',a=trip.ascending?t:1-t,along=s.sign>0?a:1-a,axis=s.axis==='x';let x=s.x+(axis?s.w*along:s.w/2),y=s.y+(axis?s.d/2:s.d*along);if(style==='ladder'){x=s.x+(axis?s.w*(s.sign>0?.95:.05):s.w/2);y=s.y+(axis?s.d/2:s.d*(s.sign>0?.95:.05));}return {x,y,z:hRise(s)*a};}
         function hCommitPet(it,r,d,next){const idx=r.items.indexOf(it);if(idx<0)return false;r.items.splice(idx,1);hPetMaps.get(r.id)?.delete(it.id);next.id=d.nid++;if(d===hRoom())St.nid=d.nid;Object.assign(it,next);d.items.push(it);hPetCooldown.set(it,TIME+18000);return true;}
         function hPetWorld(dt){if(houseBuilding||drag||!St.rooms||St.rooms.length<2){if(houseBuilding)hPetTrips.clear();return;}for(const [it,t] of hPetTrips){if(!St.rooms.includes(t.r)||!St.rooms.includes(t.d)||!t.r.items.includes(it)){hPetTrips.delete(it);continue;}if(TIME-t.start>=t.duration){hPetTrips.delete(it);const fitResult=hWithRoom(t.d,()=>fit(t.next,new Set()));if(fitResult.ok&&!fitResult.host&&!fitResult.z&&hCommitPet(it,t.r,t.d,t.next))save();dirty=1;}}const active=hRoom();hPetMaps.set(active.id,PS);for(const r of St.rooms)if(r!==active&&r.items.some(i=>ITEMS[i.k]?.pet))hWithRoom(r,()=>petStep(dt));if(TIME-hPetLast<900)return;hPetLast=TIME;let moved=false;
           for(const r of St.rooms){for(const it of [...r.items]){const D=ITEMS[it.k],state=hPetMaps.get(r.id)?.get(it.id);if(!D?.pet||hPetTrips.has(it)||!it.on||it.host||it.z||state?.mv||PET_REACT.has(it)||(hPetCooldown.get(it)||0)>TIME||r===active&&sel===it.id)continue;const f=fpOf(D,it),cx=r.x+(it.gx+f.w/2)/2,cy=r.y+(it.gy+f.h/2)/2;let choices=[];
