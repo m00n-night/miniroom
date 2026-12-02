@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>미니룸 — 하루 하우징</title>
+    <title>미니룸 — 하우징</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet" />
@@ -19826,22 +19826,23 @@
         // 놓인 위치에 따라 왼쪽·오른쪽으로 들리게 한다. 악기와 음악은 같은 화음 진행을 따라 서로 어울린다.
         const SND = {
           fire:   { n: "장작 타는 소리", k: ["fireplace", "campfire", "cabinhearth", "woodstove", "hkhwaro"], on: 1, v: 0.9 },
-          heater: { n: "전기난로 웅웅", k: ["heater", "oilheater"], on: 1, v: 0.7 },
+          heater: { n: "전기난로 웅웅", k: ["heater", "oilheater"], on: 1, v: 0.49 },
           clock:  { n: "시계 째깍째깍", k: ["clock", "deskclock", "bigclock", "cuckoo", "worldclocks", "grandclock"], v: 0.6 },
-          sand:   { n: "모래시계 사르르", k: ["hourglass"], v: 0.6 },
+          sand:   { n: "모래시계 사르르", k: ["hourglass"], v: 0.3 },
           aqua:   { n: "어항 보글보글", k: ["fishtank", "aquacolumn", "aquatable", "fishbowl"], v: 0.45 },
           water:  { n: "졸졸 물소리", k: ["fountain", "wallfountain", "creekbridge", "pond", "brook", "lilypond", "pondtile", "lilyjar", "birdbath", "waterfall", "waterwheel", "well", "hklotus"], v: 0.5 },
           drip:   { n: "물방울 똑똑", k: ["hinoki", "bathtub", "marbletub", "shower", "sink", "washbasin", "labbench"], v: 0.4 },
-          appl:   { n: "주방 가전 윙~ 띵!", k: ["microwave", "toaster", "stove"], on: 1, v: 0.5, note: "켜면 한 번 돌고 띵 하고 꺼져요" },
-          printer: { n: "프린터 지지직", k: ["printer"], on: 1, v: 0.45, note: "켜면 한 장 뽑고 꺼져요" },
-          phone:  { n: "전화벨 따르릉", k: ["phonebooth"], on: 1, v: 0.35, note: "켜 두면 가끔 울려요" },
-          washer: { n: "세탁기 빨래 도는 소리", k: ["washer"], v: 0.45, note: "철썩철썩 물 도는 소리 + 낮은 모터" },
-          fan:    { n: "선풍기 바람", k: ["fan", "airpurifier", "wallfan", "ceilfan"], on: 1, v: 0.75 },
-          aircon: { n: "에어컨 바람", k: ["standac", "wallac"], on: 1, v: 0.6 },
+          appl:   { n: "주방 가전 윙~ 띵!", k: ["microwave", "toaster", "stove"], on: 1, v: 0.35, note: "켜면 한 번 돌고 띵 하고 꺼져요" },
+          printer: { n: "프린터 지지직", k: ["printer"], on: 1, v: 0.315, note: "켜면 한 장 뽑고 꺼져요" },
+          phone:  { n: "전화벨 따르릉", k: ["phonebooth"], on: 1, v: 0.245, note: "켜 두면 가끔 울려요" },
+          washer: { n: "세탁기 빨래 도는 소리", k: ["washer"], v: 0.315, note: "철썩철썩 물 도는 소리 + 낮은 모터" },
+          fan:    { n: "선풍기 바람", k: ["fan", "wallfan", "ceilfan"], on: 1, v: 0.4 },
+          purifier: { n: "공기청정기 쉬이", k: ["airpurifier"], on: 1, v: 0.25 },
+          aircon: { n: "에어컨 바람", k: ["standac", "wallac"], on: 1, v: 0.35 },
           spooky: { n: "박쥐·유령 소리", k: ["hwbat", "ghost"], v: 0.5, note: "박쥐가 날 때·유령이 나타날 때" },
           crow:   { n: "까마귀 까악", k: ["ravenperch"], v: 0.5, note: "울 때·날아오를 때" },
-          hum:    { n: "냉장고 웅웅", k: ["fridge", "flowerfridge"], v: 0.3 },
-          vac:    { n: "로봇청소기 위잉", k: ["robotvac"], on: 1, v: 0.2 },
+          hum:    { n: "냉장고 웅웅", k: ["fridge", "flowerfridge"], v: 0.21 },
+          vac:    { n: "로봇청소기 위잉", k: ["robotvac"], on: 1, v: 0.14 },
           music:  { n: "레코드·라디오 음악", k: ["turntable", "gramophone", "jukebox", "radio", "speaker", "boombox", "stereo"], on: 1, v: 0.7 },
           piano:  { n: "피아노 연주", k: ["piano", "grandpiano"], v: 0.75, note: "혼자면 사티 「짐노페디 1번」, 여럿이면 합주" },
           guitar: { n: "기타 연주", k: ["guitar"], v: 0.75, note: "혼자면 「로망스」, 여럿이면 합주" },
@@ -19861,14 +19862,14 @@
           clean:   { n: "청소 소리", k: ["dustlayer", "furtuft", "feathers", "seedshells", "dustbunnies", "cobweb", "wallstain", "floorstains", "paperballs", "messsocks", "snackbag", "emptycans", "pizzabox", "spill"], v: 0.7, note: "어질러진 걸 치울 때만", react: 1, extra: 1 },
           pet:    { n: "반려동물 반응 소리", k: ["cat", "dog", "rabbit", "fox", "weasel", "hamster", "chinchilla", "duck", "capybara", "raccoon", "chick", "redpanda"], v: 0.8, note: "만지거나 흔들 때만", react: 1 },
           bird:   { n: "새 지저귐", k: ["birdcage", "parrot"], v: 0.5, note: "낮에만" },
-          typing: { n: "타닥타닥 타자 소리", k: ["typewriter", "laptop", "monitor", "gamingsetup"], on: 1, v: 0.5 },
-          tv:     { n: "TV 부드러운 백색소음", k: ["tv", "tvwall", "tvlarge", "crt", "vcrtv", "tvunit"], on: 1, v: 0.1, note: "고음을 더 줄인 부드러운 백색소음·핑크노이즈 계열" },
-          arcade: { n: "오락기 뿅뿅", k: ["arcade", "console", "arcadestick", "clawmachine"], on: 1, v: 0.35 },
-          coffee: { n: "커피머신 보글보글", k: ["coffeemachine"], v: 0.55 },
+          typing: { n: "타닥타닥 타자 소리", k: ["typewriter", "laptop", "monitor", "gamingsetup"], on: 1, v: 0.35 },
+          tv:     { n: "TV 부드러운 백색소음", k: ["tv", "tvwall", "tvlarge", "crt", "vcrtv", "tvunit"], on: 1, v: 0.2, note: "고음을 더 줄인 부드러운 백색소음·핑크노이즈 계열" },
+          arcade: { n: "오락기 뿅뿅", k: ["arcade", "console", "arcadestick", "clawmachine"], on: 1, v: 0.245 },
+          coffee: { n: "커피머신 보글보글", k: ["coffeemachine"], v: 0.385 },
           candle: { n: "촛불 사르르", k: ["candle", "candlejar", "candlecluster", "candelabra", "skullcandle", "tarottable", "oillamp", "lantern", "shepherdlantern", "stonelantern", "hkchorong"], on: 1, v: 0.7 },
           lava:   { n: "라바 램프 몽글몽글", k: ["lavalamp"], on: 1, v: 0.6 },
           mist:   { n: "디퓨저 안개 숨소리", k: ["diffuser"], v: 0.6 },
-          simmer: { n: "냄비 뭉근히 끓는 소리", k: ["pot", "ricecooker", "kettle"], v: 0.55 },
+          simmer: { n: "냄비 뭉근히 끓는 소리", k: ["pot", "ricecooker", "kettle"], v: 0.385 },
           leaves: { n: "잎사귀 사각사각", k: ["bamboo", "palm", "bigplant", "olivetree", "paradise", "plantpartition", "hedge", "shrub", "rosearch", "hydrangea", "flowerbed", "fern"], v: 0.6, note: "바람이 불거나 선풍기가 돌 때 더 자주" },
           pages:  { n: "책장 넘기는 소리", k: ["books", "bookshelf", "bookstack", "rotatingbookcase", "tallshelf"], v: 0.55 },
           cafe:   { n: "먼 카페 웅성웅성", k: ["homebar", "cafetable", "menuboard"], v: 0.5 },
@@ -19880,16 +19881,16 @@
           mill:   { n: "풍차·바람개비 도는 소리", k: ["gardenwindmill", "pinwheelpot"], v: 0.5, note: "바람 세기를 따라요" },
           dbird:  { n: "물 마시는 새 톡", k: ["drinkbird"], v: 0.5 },
           zen:    { n: "모래 정원 사락사락", k: ["zengarden"], v: 0.55 },
-          tank:   { n: "배양 수조 보글보글·기계음", k: ["specimentank"], on: 1, v: 0.5 },
-          fume:   { n: "흄 후드 환기 팬 쉬이익", k: ["fumehood"], on: 1, v: 0.6 },
-          centri: { n: "원심분리기 위이잉·삐", k: ["centrifuge"], on: 1, v: 0.55, note: "가끔 다 돌았다고 삐 울려요" },
-          incub:  { n: "배양기 웅웅·딸깍", k: ["incubator"], on: 1, v: 0.5 },
+          tank:   { n: "배양 수조 보글보글·기계음", k: ["specimentank"], on: 1, v: 0.35 },
+          fume:   { n: "흄 후드 환기 팬 쉬이익", k: ["fumehood"], on: 1, v: 0.42 },
+          centri: { n: "원심분리기 위이잉·삐", k: ["centrifuge"], on: 1, v: 0.385, note: "가끔 다 돌았다고 삐 울려요" },
+          incub:  { n: "배양기 웅웅·딸깍", k: ["incubator"], on: 1, v: 0.35 },
           cabinet: { n: "캐비닛 문 여닫는 소리", k: ["steelcabinet", "hilocker"], v: 0.5, note: "문을 열고 닫을 때" },
           pa:     { n: "방송 스피커 종·안내 방송", k: ["paspeaker"], on: 1, v: 0.4, note: "1~2분마다 종이 울리고 안내 방송이 나와요" },
-          fluor:  { n: "형광등 웅", k: ["fluorlight"], on: 1, v: 0.25 },
+          fluor:  { n: "형광등 웅", k: ["fluorlight"], on: 1, v: 0.175 },
           gacha:  { n: "가챠 드르륵 퐁", k: ["gachamachine"], v: 0.45, note: "가끔 손잡이가 돌고 캡슐이 떨어져요" },
-          rotary: { n: "다이얼 전화기 따르릉", k: ["rotaryphone"], on: 1, v: 0.3, note: "벨소리를 켜 두면 가끔 울려요" },
-          neon:   { n: "네온사인 지지직", k: ["neon"], on: 1, v: 0.35 },
+          rotary: { n: "다이얼 전화기 따르릉", k: ["rotaryphone"], on: 1, v: 0.21, note: "벨소리를 켜 두면 가끔 울려요" },
+          neon:   { n: "네온사인 지지직", k: ["neon"], on: 1, v: 0.245 },
           magic:  { n: "마법진 웅웅·반짝", k: ["magiccircle"], on: 1, v: 0.45 },
           brew:   { n: "물약·비커 보글보글", k: ["potionshelf", "beakerset"], v: 0.35 },
           beads:  { n: "구슬 발 찰랑찰랑", k: ["beadcurtain"], v: 0.45, note: "바람 불면 더 자주" },
@@ -20004,14 +20005,14 @@
               const t = st.next;
               if (it.k === "microwave") { rsBurst(out, t, 0.32, 0.12, "lowpass", 170, 0.7, 0.02); rsBlip(out, t, "sine", 118, 118, 0.3, 0.025, 0.02); st.next += 0.3; }
               else if (it.k === "stove") { rsBurst(out, t, 0.5, 0.1, "lowpass", 320, 0.6, 0.05); st.next += 0.45; }
-              else if (it.k === "toaster") { rsBurst(out, t, 0.02, 0.18, "bandpass", 2600, 2.5, 0.001); st.next += 0.5; }
-              else if (it.k === "printer") { const ph = (t - st.t0) % 1.2; rsBurst(out, t, 0.09, ph < 0.7 ? 0.22 : 0.08, "bandpass", ph < 0.7 ? 1800 : 900, 1.4, 0.004); st.next += 0.11; }
+              else if (it.k === "toaster") { rsBurst(out, t, 0.02, 0.1, "bandpass", 1800, 2, 0.002); st.next += 0.5; }
+              else if (it.k === "printer") { const ph = (t - st.t0) % 1.2; rsBurst(out, t, 0.09, ph < 0.7 ? 0.14 : 0.06, "bandpass", ph < 0.7 ? 1200 : 750, 1.2, 0.006); st.next += 0.11; }
               else st.next += 0.5;
             }
             if (!st.done && end < now + ahead) {
               st.done = true; const t = Math.max(now, end);
               if (it.k === "toaster") { rsBurst(out, t, 0.06, 0.5, "bandpass", 1200, 1.2, 0.001); rsBlip(out, t + 0.12, "sine", 1760, 1760, 0.6, 0.12, 0.002); }
-              else if (it.k === "printer") rsBurst(out, t, 0.35, 0.18, "highpass", 2500, 0.6, 0.02);
+              else if (it.k === "printer") rsBurst(out, t, 0.35, 0.1, "bandpass", 1500, 0.6, 0.02);
               else { rsBlip(out, t, "sine", 1568, 1568, 0.7, 0.14, 0.002); rsBlip(out, t + 0.75, "sine", 1568, 1568, 0.9, 0.12, 0.002); }
               setTimeout(() => applOff(it), Math.max(0, (t - now) * 1000 + 900));
             }
@@ -20042,12 +20043,19 @@
               rsOsc(v, "sine", 58, 0.012);
             },
           },
+          purifier: {
+            init(v) {
+              // 날개 떨림·모터음 없이 낮고 고르게 깔리는 작은 "쉬이—"
+              const g = rsLoop(v, wa.noise, [rsFilt("highpass", 220, 0.5), rsFilt("lowpass", 480, 0.5)], 0.09);
+              rsLfo(v, 0.04, 0.008, g.gain);
+            },
+          },
           aircon: {
             init(v) {
               // 날개 떨림 없이 고르게 부는 시원한 바람 + 아주 낮은 웅 소리
-              const g = rsLoop(v, wa.noise, [rsFilt("highpass", 160, 0.5), rsFilt("lowpass", 780, 0.5)], 0.3);
-              rsLfo(v, 0.05, 0.03, g.gain);
-              rsOsc(v, "sine", 96, 0.006);
+              const g = rsLoop(v, wa.noise, [rsFilt("highpass", 180, 0.5), rsFilt("lowpass", 560, 0.5)], 0.13);
+              rsLfo(v, 0.05, 0.012, g.gain);
+              rsOsc(v, "sine", 96, 0.003);
             },
           },
           spooky: {
@@ -20218,7 +20226,7 @@
           heater: {
             init(v) {
               rsOsc(v, "sine", 120, 0.05); rsOsc(v, "sine", 240, 0.018);
-              rsLoop(v, wa.noise, [rsFilt("bandpass", 2600, 0.5)], 0.02);
+              rsLoop(v, wa.noise, [rsFilt("bandpass", 1600, 0.5)], 0.008);
             },
             tick(v, now, ahead) {
               rsSched(v, now, ahead, (t, first) => { if (!first) rsBurst(rsAt(v, rsSrc(v)), t, 0.02, 0.05, "bandpass", 1100, 1.2, 0.003); return rsR(5, 14); });
@@ -20252,8 +20260,9 @@
           },
           sand: {
             init(v) {
-              const g = rsLoop(v, wa.noise, [rsFilt("highpass", 3800), rsFilt("bandpass", 7500, 0.5)], 0.12);
-              rsLfo(v, 0.09, 0.04, g.gain);
+              // 귀를 찌르는 고음 대신 부드럽게 흘러내리는 작은 "사르르"
+              const g = rsLoop(v, wa.noise, [rsFilt("highpass", 1400, 0.5), rsFilt("bandpass", 2600, 0.6), rsFilt("lowpass", 4200, 0.5)], 0.045);
+              rsLfo(v, 0.09, 0.015, g.gain);
             },
           },
           pa: {
@@ -20277,7 +20286,7 @@
             },
           },
           fluor: {
-            init(v) { const f = rsFilt("bandpass", 120, 3); f.connect(v.in); rsOsc(v, "sine", 120, 0.02, f); rsOsc(v, "sawtooth", 240, 0.004, f); rsLoop(v, wa.noise, [rsFilt("bandpass", 6000, 0.7)], 0.004); },
+            init(v) { const f = rsFilt("bandpass", 120, 3); f.connect(v.in); rsOsc(v, "sine", 120, 0.02, f); rsOsc(v, "sawtooth", 240, 0.004, f); rsLoop(v, wa.noise, [rsFilt("bandpass", 3000, 0.7)], 0.002); },
             tick(v, now) {
               // 켜는 순간 틱틱
               for (const it of v.srcs) { const key = "f" + it.id, on = it.on !== false, first = v.st[key] === undefined; if (!first && v.st[key] === on) continue; v.st[key] = on; if (first && TIME < 5000) continue;
@@ -20332,12 +20341,12 @@
               // 형광관이 내는 낮은 전기 웅 소리
               const f = rsFilt("bandpass", 240, 2); f.connect(v.in);
               rsOsc(v, "sawtooth", 120, 0.012, f); rsOsc(v, "sawtooth", 240, 0.005, f);
-              rsLoop(v, wa.noise, [rsFilt("bandpass", 4000, 0.8)], 0.006);
+              rsLoop(v, wa.noise, [rsFilt("bandpass", 2500, 0.8)], 0.003);
             },
             tick(v, now, ahead) {
               // 가끔 지지직
               rsSched(v, now, ahead, (t, first) => {
-                if (!first) { const out = rsAt(v, rsSrc(v)); for (let i = 0; i < 5; i++) rsBurst(out, t + i * rsR(0.02, 0.06), rsR(0.01, 0.03), rsR(0.04, 0.09), "bandpass", rsR(2500, 5000), 1.2, 0.001); }
+                if (!first) { const out = rsAt(v, rsSrc(v)); for (let i = 0; i < 5; i++) rsBurst(out, t + i * rsR(0.02, 0.06), rsR(0.01, 0.03), rsR(0.02, 0.045), "bandpass", rsR(1500, 3000), 1.2, 0.002); }
                 return rsR(4, 11);
               });
             },
@@ -20416,7 +20425,7 @@
             tick(v, now) {
               // 한 바퀴 작업이 끝나면 "삐—삐—삐"
               if (now - (v.st.beep || -99) > (v.st.gap || 0)) {
-                if (v.st.beep != null) { const out = rsAt(v, rsSrc(v)); [0, 0.35, 0.7].forEach((d) => rsBlip(out, now + 0.1 + d, "sine", 1480, 1480, 0.18, 0.03, 0.005)); }
+                if (v.st.beep != null) { const out = rsAt(v, rsSrc(v)); [0, 0.35, 0.7].forEach((d) => rsBlip(out, now + 0.1 + d, "sine", 1175, 1175, 0.18, 0.018, 0.01)); }
                 v.st.beep = now; v.st.gap = rsR(25, 50);
               }
             },
@@ -20474,16 +20483,17 @@
           },
           fan: {
             init(v) {
-              v.st.lp = rsFilt("lowpass", 950);
-              v.st.air = rsLoop(v, wa.noise, [rsFilt("highpass", 140), v.st.lp], 0.42);
-              v.st.flut = rsLfo(v, 4.6, 0.05, v.st.air.gain);
-              v.st.motor = rsOsc(v, "sine", 118, 0.015);
+              // 은은한 바람: 쉬익거리는 고음과 날개 떨림을 줄였다
+              v.st.lp = rsFilt("lowpass", 650, 0.5);
+              v.st.air = rsLoop(v, wa.noise, [rsFilt("highpass", 160, 0.5), v.st.lp], 0.2);
+              v.st.flut = rsLfo(v, 4.6, 0.015, v.st.air.gain);
+              v.st.motor = rsOsc(v, "sine", 118, 0.005);
             },
             scan(v) {
               const blades = rsHas(v, "fan", "wallfan"), t = AC.currentTime;
-              v.st.lp.frequency.setTargetAtTime(blades ? 950 : 1500, t, 0.3);
+              v.st.lp.frequency.setTargetAtTime(blades ? 650 : 900, t, 0.3);
               v.st.flut.frequency.setTargetAtTime(blades ? 4.6 : 0.2, t, 0.3);
-              v.st.motor.g.gain.setTargetAtTime(blades ? 0.015 : 0.004, t, 0.3);
+              v.st.motor.g.gain.setTargetAtTime(blades ? 0.005 : 0.002, t, 0.3);
             },
           },
           hum: {
@@ -21230,6 +21240,16 @@
           bars.forEach((bar, i) => bar.forEach(([b, m, d]) => r.push([off + i * 3 + b, m, d])));
           return r;
         };
+        // 「어메이징 그레이스」 (New Britain, 1829) 다장조 3/4, 못갖춘마디 솔로 시작: [음, 길이(박)]
+        const GRACE = [[67,1],[72,2],[76,.5],[72,.5],[76,2],[74,1],[72,2],[69,1],[67,2],[67,1],[72,2],[76,.5],[72,.5],[76,2],[74,1],[79,5],[76,1],[79,2],[76,.5],[72,.5],[76,2],[74,1],[72,2],[69,1],[67,2],[67,1],[72,2],[76,.5],[72,.5],[76,2],[74,1],[72,5]];
+        const GRACE_CH = ["C","C","F","C","C","C","G","G","C","C","F","C","C","G","C","C"]; // 마디마다
+        // 베토벤 「환희의 송가」 다장조 4/4: [음, 길이(박)]
+        const JOY_A = [[64,1],[64,1],[65,1],[67,1],[67,1],[65,1],[64,1],[62,1],[60,1],[60,1],[62,1],[64,1]],
+          JOY_1 = [...JOY_A, [64,1.5],[62,.5],[62,2]],
+          JOY_2 = [...JOY_A, [62,1.5],[60,.5],[60,2]],
+          JOY_B = [[62,1],[62,1],[64,1],[60,1],[62,1],[64,.5],[65,.5],[64,1],[60,1],[62,1],[64,.5],[65,.5],[64,1],[62,1],[60,1],[62,1],[55,2]];
+        const JOY_CH = ["C","C","C","G","C","C","C","G", "C","C","C","G","C","C","G","C", "G","C","G","C","G","G","C","G", "C","C","C","G","C","C","G","C"]; // 2박마다
+        const RS_CMAJ = { C: [48, [60, 64, 67]], F: [41, [60, 65, 69]], G: [43, [59, 62, 67]] };
         // ── 합주: 놓인 악기들이 역할을 나눠 맡는다 ──
         const ROLE_BASS = ["bass", "cello", "organ", "piano", "harp", "guitar"],
           ROLE_HARM = ["piano", "organ", "harp", "guitar"],
@@ -21353,10 +21373,11 @@
               return (1 + GREEN_PROG.length * 3) * bt + 2;
             },
           },
-          // 「아리랑」: 가야금이 있으면 가야금이 선율, 셋째 줄 '나를 버리고'는 둘째 선율 악기가 받는다
+          // 「아리랑」: 가야금이 있을 때만. 가야금이 선율, 셋째 줄 '나를 버리고'는 둘째 선율 악기가 받는다
           arirang: {
             n: "「아리랑」 (한국 민요)", short: "아리랑",
-            ok: (P) => Object.keys(P).length >= 2 && rsRoles(P).mel.length >= 1,
+            // 가야금이 함께 있을 때만 고른다 (서양 악기끼리는 아리랑을 치지 않는다)
+            ok: (P) => !!P.gaya && Object.keys(P).length >= 2 && rsRoles(P).mel.length >= 1,
             play(P, t0) {
               const R = rsRoles(P), bt = 60 / 80, M = P.gaya ? ["gaya", ...R.mel.filter((k) => k !== "gaya")] : R.mel;
               ARIRANG_CH.forEach((c, i) => {
@@ -21398,6 +21419,58 @@
               rsBassNote(P, R, 48, te, 3 * bt, 0.28);
               rsHarmony(P, R, [60, 64, 67], te, 3 * bt, { once: 1 });
               return 2 * len * bt + 3 * bt + 1.5;
+            },
+          },
+          // 「어메이징 그레이스」: 두 절을 부르고, 둘째 절은 다른 선율 악기가 받는다. 하프·기타는 3박 펼침화음
+          grace: {
+            n: "「어메이징 그레이스」", short: "어메이징 그레이스",
+            ok: (P) => Object.keys(P).length >= 2 && rsRoles(P).mel.length >= 1,
+            play(P, t0) {
+              const R = rsRoles(P), bt = 60 / 72, L = rsSeq(GRACE), len = 48;
+              for (let rep = 0; rep < 2; rep++) {
+                const base = rep * len;
+                GRACE_CH.forEach((c, i) => {
+                  const t = t0 + (base + 1 + i * 3) * bt, [root, voic] = RS_CMAJ[c];
+                  rsBassNote(P, R, root, t, 3 * bt * 0.95, 0.26, R.bass === "bass");
+                  rsHarmony(P, R, voic, t, 3 * bt, { step: bt });
+                  if (i % 2 === 0) rsExtras(P, R, R.mel.slice(0, 2), voic, t, 6 * bt);
+                  if (R.drum) { rsBurst(P.drum.out, t, 0.3, 0.025, "bandpass", 2000, 0.5, 0.08); if (i % 2 === 0) rsKick(P.drum.out, t, 0.1); }
+                  if (i % 4 === 0) for (const k of R.harm) rsPing(P[k].it, t);
+                });
+                const k = R.mel[rep] || R.mel[0];
+                rsLine(P[k].out, k, L.map(([b, m, d]) => [base + b, m, d]), t0, bt, 0.3, rsShift(k, GRACE.map((x) => x[0])), P[k].it);
+              }
+              const te = t0 + (2 * len + 1) * bt;
+              rsBassNote(P, R, 48, te, 4 * bt, 0.26);
+              rsHarmony(P, R, [60, 64, 67], te, 4 * bt, { once: 1 });
+              return (2 * len + 1) * bt + 4 * bt + 1.5;
+            },
+          },
+          // 베토벤 「환희의 송가」: 앞 두 줄은 첫째 선율 악기, 가운데 줄은 둘째, 마지막 줄은 둘이 함께
+          joy: {
+            n: "베토벤 「환희의 송가」", short: "환희의 송가",
+            ok: (P) => Object.keys(P).length >= 2 && rsRoles(P).mel.length >= 1,
+            play(P, t0) {
+              const R = rsRoles(P), bt = 60 / 96, a = R.mel[0], b = R.mel[1] || R.mel[0],
+                all = [...JOY_1, ...JOY_2, ...JOY_B, ...JOY_2].map((x) => x[0]);
+              JOY_CH.forEach((c, i) => {
+                const t = t0 + i * 2 * bt, [root, voic] = RS_CMAJ[c];
+                rsBassNote(P, R, root, t, 2 * bt * 0.92, 0.26, R.bass === "bass");
+                rsHarmony(P, R, voic, t, 2 * bt, { step: bt / 2 });
+                if (i % 2 === 0) rsExtras(P, R, [a, b], voic, t, 4 * bt);
+                if (R.drum) { if (i % 2 === 0) rsKick(P.drum.out, t, 0.13); else rsBurst(P.drum.out, t, 0.08, 0.03, "bandpass", 2600, 0.7, 0.004); }
+                if (i % 4 === 0) for (const k of R.harm) rsPing(P[k].it, t);
+              });
+              const part = (k, notes, start) => rsLine(P[k].out, k, rsSeq(notes, start), t0, bt, 0.3, rsShift(k, all), P[k].it);
+              part(a, [...JOY_1, ...JOY_2], 0);
+              part(b, JOY_B, 32);
+              part(a, JOY_2, 48);
+              if (b !== a) part(b, JOY_2, 48);
+              const te = t0 + 64 * bt;
+              rsBassNote(P, R, 48, te, 4 * bt, 0.28);
+              rsHarmony(P, R, [60, 64, 67], te, 4 * bt, { once: 1 });
+              if (R.drum) rsKick(P.drum.out, te, 0.2);
+              return 64 * bt + 4 * bt + 1.5;
             },
           },
         };
@@ -21460,6 +21533,9 @@
         function hAudioRoom(it){return St.rooms?.find(r=>r.items.includes(it))||hRoom();}
         function hAudioGain(it){const src=hAudioRoom(it),dst=hRoom();if(!src||!dst||src===dst)return 1;const distance=Math.hypot(src.x+src.nx/2-dst.x-dst.nx/2,src.y+src.ny/2-dst.y-dst.ny/2,(hWorldZ(src)-hWorldZ(dst))/16),falloff=1/(1+distance*.035);const side=hWallSides.find(d=>houseNeighbors(dst,d).some(n=>n.o.id===src.id));if(side){const n=houseNeighbors(dst,side).find(n=>n.o.id===src.id),u=(n.start+n.end)/2,vert=side==='L'||side==='E',delta=((vert?dst.y:dst.x)-(vert?src.y:src.x))*16;for(let a=n.start+2;a<n.end;a+=4)if(hWallPass(dst,side,a,12)&&hWallPass(src,hOpp[side],a+delta,12))return .8*falloff;return .24*falloff;}if(Math.abs(src.z-dst.z)===76&&hOverlap(src,dst)){const up=src.z>dst.z?src:dst,low=src.z>dst.z?dst:src;return (hLoftLowers(up).some(r=>r.id===low.id)?.65:.25)*falloff;}return .16*falloff;}
         const hSoundGain=srcs=>srcs.reduce((a,it)=>a+hAudioGain(it),0)/Math.max(1,srcs.length);
+        // 자동 믹싱: 같은 물건이 여러 개면 볼륨을 그대로 더하지 않고 아주 조금씩만 키운다
+        //   1개 1.0 · 2개 1.1 · 4개 1.2 · 8개 이상 1.25 (물소리는 절반만)
+        const rsMore = (k, n) => { const step = RS_WET.has(k) ? 0.05 : 0.1; return Math.min(1 + step * 2.5, 1 + step * Math.log2(Math.max(1, n))); };
         function rsCollect() {
           const live = new Map(), placed = new Map();
           rsSky = false; rsWin = false;
@@ -21487,8 +21563,7 @@
             v.srcs = srcs;
             v.pan = srcs.reduce((a, it) => a + rsPanOf(it), 0) / srcs.length;
             if (v.p) v.p.pan.setTargetAtTime(v.pan, t, 0.3);
-            const more = Math.min(RS_WET.has(k) ? 1.2 : 1.5, 1 + (RS_WET.has(k) ? 0.1 : 0.2) * (srcs.length - 1));
-            v.g.gain.setTargetAtTime(SND[k].v * rsUser(k) * more * hSoundGain(srcs), t, 0.4);
+            v.g.gain.setTargetAtTime(SND[k].v * rsUser(k) * rsMore(k, srcs.length) * hSoundGain(srcs), t, 0.4);
             try { SYN[k].scan?.(v); } catch (e) { console.warn("room sound scan", k, e); }
           }
           // 창문이 하나도 없으면 바깥 소리가 벽 너머처럼 먹먹하게, 천장 창문이 있으면 빗소리가 더 또렷하게
@@ -21529,7 +21604,7 @@
         }
         function rsApply(k) {
           const v = RV.get(k);
-          if (v && AC) v.g.gain.setTargetAtTime(SND[k].v * rsUser(k) * hSoundGain(v.srcs) * Math.min(RS_WET.has(k) ? 1.2 : 1.5, 1 + (RS_WET.has(k) ? 0.1 : 0.2) * (v.srcs.length - 1)), AC.currentTime, 0.15);
+          if (v && AC) v.g.gain.setTargetAtTime(SND[k].v * rsUser(k) * hSoundGain(v.srcs) * rsMore(k, v.srcs.length), AC.currentTime, 0.15);
         }
         $("sndList").addEventListener("input", (e) => {
           const k = e.target.dataset.vol;
