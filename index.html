@@ -13889,6 +13889,224 @@
          const b=[B(0,1,0,2,2,39,'A'),B(21,1,0,2,2,39,'A')];for(let j=0;j<4;j++)b.push(B(0,1,7+j*9,23,2,1.6,'A'));b.push(B(4,3,13,14,1,19,C.cream,{t:'preview_cloth'}),B(5,4.2,7,12,1,15,'#8daeb6',{t:'preview_cloth'}),B(5,5.3,8,12,.6,1,C.cream));return b
         }, { pn: ["사다리","수건"], sec: "#8daeb6", one: 0, multi: 0, nocol: false, A: "#c69b75", defaultCM: {"#8daeb6":"#597aa5"} });
                 }
+        // ── 새 가구 묶음: 가전 › TV·영상: 빔 프로젝터 · 프로젝터 스크린 / 생활 소품 › 아기 용품: 유모차 · 아기 의자 / 욕실 › 욕실 소품: 벽걸이 수건걸이 · 욕실 선반 / 놀이·취미 › 차고·정비: 오토바이 · 스쿠터 · 타이어 더미 · 공구 벽판 · 헬멧 거치대 ──
+        {
+          const MT = "#c9d0d8", MTD = "#8e98a4", RUB = "#2a2a2a", RUBD = "#1a1a1c", GLS = "#2f3a44", CRM = "#f4ebdc";
+          // 세워 둔 바퀴: x-z 평면의 납작한 원판 (cx, cz 중심, 지름 r2, y부터 두께 t)
+          const wheel = (cx, cz, r2, y, t, rim = MT) => [
+            E(cx - r2 / 2, y, cz - r2 / 2, r2, t, r2, RUB),
+            E(cx - r2 * 0.3, y - 0.3, cz - r2 * 0.3, r2 * 0.6, t + 0.6, r2 * 0.6, rim),
+            E(cx - r2 * 0.12, y - 0.5, cz - r2 * 0.12, r2 * 0.24, t + 1, r2 * 0.24, "#5b616b"),
+          ];
+          // ─ 가전 › TV·영상 ─
+          ITEMS.projector = {
+            fw: 2, fd: 2, n: "빔 프로젝터", c: "가전", L: "f", w: 1, d: 1, A: "#f4efe6", tog: "전원",
+            b: (on) => [
+              ...[[3, 2], [12, 2], [3, 8], [12, 8]].map(([x, y]) => C(x, y, 0, 1.4, 1.4, 1, "#3a3a3a")),
+              B(2, 1, 1, 12, 8.6, 4.6, "A"),
+              B(2, 1, 5.6, 12, 8.6, 0.5, "L"),
+              ...[0, 1, 2, 3].map((i) => B(8.2, 2.2 + i * 1.5, 6.1, 4.6, 0.6, 0.15, "#8a8a8a")),
+              C(3.4, 2.6, 6.1, 2.6, 2.6, 0.5, "#8a8a8a"),
+              E(3.4, 8.9, 1.6, 4.6, 1.6, 3.6, "a"),
+              ell(4, 9.6, 2.1, 3.4, 1.2, 2.6, on ? "#fff6c8" : GLS, { e: on ? 1 : 0 }),
+              B(11.6, 9.62, 2.4, 1, 0.3, 0.6, on ? "#7fe07f" : "#c94f5d", { e: 1 }),
+              ...(on ? [
+                B(4.3, 10.8, 2.0, 2.8, 1.6, 2.8, "#fff6c8", { e: 1, gl: 0.28 }),
+                B(3.6, 12.4, 1.4, 4.2, 1.8, 4.0, "#fff6c8", { e: 1, gl: 0.18 }),
+                B(2.9, 14.2, 0.8, 5.6, 1.6, 5.2, "#fff6c8", { e: 1, gl: 0.1 }),
+              ] : []),
+            ],
+            li: [[6, 14, 4, 48, "#fff2c0", 0, 0.8]], nocol: false, multi: 0, one: 1, pn: ["본체"],
+          };
+          ITEMS.projscreen = {
+            n: "프로젝터 스크린", c: "가전", L: "w", w: 3, d: 2, A: "#45434b", tog: "스크린",
+            b: (on) => [
+              B(1, 0, 27.4, 46, 3.4, 3.4, "A"),
+              B(0.4, 0, 27, 1.2, 3.8, 4.2, "a"), B(46.4, 0, 27, 1.2, 3.8, 4.2, "a"),
+              ...(on ? [
+                B(3, 2.2, 3.4, 42, 0.5, 24, "#111214"),
+                B(4, 2.6, 4.4, 40, 0.4, 22, "#8fd0ff", { e: 1, t: "tvshow" }),
+                B(3, 1.8, 2.2, 42, 1.2, 1.4, "A"),
+                B(23.4, 2.4, 0, 1.2, 0.4, 2.2, "#d8d0c0"), E(23.1, 2.2, -0.8, 1.8, 0.9, 1.4, "A"),
+              ] : [
+                B(3, 2.8, 26.2, 42, 0.5, 1.2, "#f4f2ee"),
+                B(3, 2.6, 25.4, 42, 1, 1, "A"),
+                B(23.4, 3, 21.6, 1.2, 0.4, 3.8, "#d8d0c0"), E(23.1, 2.8, 20.6, 1.8, 0.9, 1.4, "A"),
+              ]),
+            ],
+            li: [[24, 6, 15, 70, "#9fd4ff", 0, 0.7]], nocol: false, multi: 0, one: 1, pn: ["케이스"],
+          };
+          // ─ 생활 소품 › 아기 용품 ─
+          ITEMS.stroller = {
+            n: "유모차", c: "소품", L: "f", w: 2, d: 1, A: "#9fc3d8", sec: "L",
+            b: () => [
+              ...wheel(7, 4, 8, 1.4, 1.6), ...wheel(7, 4, 8, 13, 1.6),
+              ...wheel(25, 3.4, 6.8, 1.6, 1.4), ...wheel(25, 3.4, 6.8, 13, 1.4),
+              B(6, 2.2, 3.4, 1.2, 11.6, 1.2, MTD), B(24.4, 2.6, 3, 1.2, 10.8, 1.2, MTD),
+              ...P([7, 3.4, 4], [12, 3.4, 9], 1.1, MT), ...P([25, 3.4, 3.4], [20, 3.4, 9], 1.1, MT),
+              ...P([7, 12.6, 4], [12, 12.6, 9], 1.1, MT), ...P([25, 12.6, 3.4], [20, 12.6, 9], 1.1, MT),
+              B(10, 3.6, 2.6, 12, 8.8, 3.2, "#b8b0a4", { inner: 1 }),
+              B(6.5, 2.4, 8.4, 19, 11.2, 7, "A"),
+              B(6, 1.9, 15, 20, 12.2, 1.3, "a"),
+              B(8.2, 3.4, 15.6, 15.8, 9.2, 0.6, "#fff6ec", { t: "quilt" }),
+              E(8.6, 4.6, 15.6, 4.6, 6.8, 2.6, "#fff6ec"),
+              B(5.8, 1.9, 15.6, 9.6, 12.2, 9, "L", { sph: "dome" }),
+              ...[0, 1, 2].map((i) => B(6.4 + i * 3, 1.6, 16, 0.6, 12.8, 8 - i * 1.4, "a", { sph: "dome" })),
+              ...P([24.4, 3.2, 15.4], [30.4, 3.2, 25], 1.2, "#3a3a3a"), ...P([24.4, 12.8, 15.4], [30.4, 12.8, 25], 1.2, "#3a3a3a"),
+              B(29.6, 2.6, 24.4, 2, 10.8, 1.8, RUB),
+              E(20.6, 6.6, 18.4, 2.2, 2.2, 2.2, "#ffcf6b"), E(20.2, 7.6, 19.6, 1, 1, 1, "#ffcf6b"), E(22, 7.6, 19.6, 1, 1, 1, "#ffcf6b"),
+            ],
+            nocol: false, multi: 0, one: 0, pn: ["바구니", "차양"],
+          };
+          ITEMS.highchair = {
+            n: "아기 의자", c: "소파·의자", L: "f", w: 1, d: 1, A: "#e8d4b4", sec: "#ff9ab0",
+            b: () => [
+              ...P([1.4, 1.4, 0.4], [3.8, 3.8, 16.6], 1.4, "A"), ...P([14.6, 1.4, 0.4], [12.2, 3.8, 16.6], 1.4, "A"),
+              ...P([1.4, 14.6, 0.4], [3.8, 12.2, 16.6], 1.4, "A"), ...P([14.6, 14.6, 0.4], [12.2, 12.2, 16.6], 1.4, "A"),
+              B(2.6, 12.6, 6.4, 10.8, 1.2, 1.2, "a"), B(2.6, 2.6, 6.4, 10.8, 1.2, 1.2, "a"),
+              B(3, 3, 16.6, 10, 10, 1.8, "A"),
+              B(3, 2.6, 18.4, 10, 1.8, 11, "A"), B(3, 2.4, 28.6, 10, 2.2, 1.4, "L"),
+              B(3, 4.4, 18.4, 1.4, 7.4, 4.6, "A"), B(11.6, 4.4, 18.4, 1.4, 7.4, 4.6, "A"),
+              B(4.4, 4.4, 18.4, 7.2, 6.8, 1, "#ff9ab0"), B(4.4, 4.4, 19.2, 7.2, 1.2, 7.4, "#ff9ab0"),
+              B(1.6, 11.6, 22.6, 12.8, 4.2, 1, "L"), B(1.6, 15.2, 22.6, 12.8, 0.6, 1.8, "L"),
+              C(5, 12.2, 23.6, 3.6, 3.6, 1.6, "#9fd4ff"), C(5.5, 12.7, 25, 2.6, 2.6, 0.3, "#fff6c8"),
+              B(9.6, 13, 23.7, 3.2, 0.6, 0.4, "#c94f5d"), E(9.2, 12.8, 23.6, 1.4, 1, 0.6, "#c94f5d"),
+            ],
+            top: 23.6, nocol: false, multi: 0, one: 0, pn: ["의자", "방석"],
+          };
+          // ─ 욕실 › 욕실 소품 ─
+          ITEMS.towelbar = {
+            n: "벽걸이 수건걸이", c: "주방·욕실", L: "w", w: 2, d: 1, A: "#8daeb6", sec: CRM,
+            b: () => [
+              B(2.4, 0, 12.4, 2.4, 1.4, 2.4, MT), B(27.2, 0, 12.4, 2.4, 1.4, 2.4, MT),
+              B(3, 1.2, 13, 1.2, 2.4, 1.2, MT), B(27.8, 1.2, 13, 1.2, 2.4, 1.2, MT),
+              B(3, 3.2, 12.8, 26, 1.6, 1.6, "#e6ecf0"),
+              B(5.6, 1.6, 6.6, 13, 1, 6.4, "a", { t: "preview_cloth" }),
+              B(5.6, 1.6, 13, 13, 3.4, 1.4, "A", { t: "preview_cloth" }),
+              B(5.6, 4.8, 1.2, 13, 1, 13, "A", { t: "preview_cloth" }),
+              B(5.6, 5.6, 3, 13, 0.2, 0.8, CRM), B(5.6, 5.6, 1.8, 13, 0.2, 0.4, CRM),
+              B(20.6, 1.6, 8.4, 6.6, 1, 4.6, CRM),
+              B(20.6, 1.6, 13, 6.6, 3.4, 1.4, CRM, { t: "preview_cloth" }),
+              B(20.6, 4.8, 5.2, 6.6, 1, 9, CRM, { t: "preview_cloth" }),
+              B(20.6, 5.6, 6.4, 6.6, 0.2, 0.6, "A"),
+            ],
+            nocol: false, multi: 0, one: 0, pn: ["큰 수건", "작은 수건"],
+          };
+          ITEMS.bathshelf = {
+            n: "욕실 선반", c: "주방·욕실", L: "w", w: 2, d: 2, A: "#f4efe6",
+            b: () => [
+              ...[4, 26].flatMap((x) => [B(x, 0, 3, 2, 1, 26, MT), B(x, 1, 7, 2, 6, 0.8, MTD), B(x, 1, 19, 2, 6, 0.8, MTD)]),
+              B(1, 0.6, 7.6, 30, 7, 1.2, "A"), B(1, 7, 8.8, 30, 0.6, 1.6, MT),
+              B(1, 0.6, 19.6, 30, 7, 1.2, "A"), B(1, 7, 20.8, 30, 0.6, 1.6, MT),
+              C(3, 2, 8.8, 4, 4, 8, "#9fd4ff"), O(3.4, 2.4, 16.8, 3.2, 3.2, 1.6, "#ffffff"),
+              C(8, 2.4, 8.8, 3.6, 3.6, 6.6, "#ff9ab0"), C(8.6, 3, 15.4, 2.4, 2.4, 1.4, "#ffffff"),
+              C(13, 2.6, 8.8, 4, 4, 5.4, "#f2e6c8"), C(14.4, 4, 14.2, 1.2, 1.2, 2, MT), B(14.6, 4.2, 15.8, 0.8, 2.4, 0.6, MT),
+              cyl(19, 2.2, 8.8, 4.6, 4.6, 4.4, "#e6f4f8", { gl: 0.35 }), E(19.6, 2.8, 10.6, 3.4, 3.4, 3.4, "#ffffff"),
+              B(25, 2, 8.8, 5, 4.4, 1, "#c98d55"), E(25.4, 2.5, 9.8, 4.2, 3.4, 1.6, "#ffe28a"),
+              ...[0, 1, 2].map((i) => E(2.4 + i * 5.4, 1.4, 20.8, 5, 5.4, 4.4, ["#8daeb6", CRM, "#ff9ab0"][i], "preview_cloth")),
+              E(5, 1.6, 24.6, 5, 5.2, 4.2, CRM, "preview_cloth"),
+              C(19.4, 2.2, 20.8, 4.4, 4.4, 4, "#c96a43"), ...[0, 1, 2].map((i) => E(18.6 + i * 1.6, 2.2 + (i % 2) * 1.6, 24.4, 3, 3, 3.4 + i, "#5fae7c")),
+              cyl(25, 2.6, 20.8, 3.4, 3.4, 5.6, "#c9a0e0", { gl: 0.4 }), ...[0, 1].map((i) => B(25.8 + i * 1.2, 3.6, 26.4, 0.4, 0.4, 3, "#3a2a20")),
+            ],
+            nocol: false, multi: 0, one: 1, pn: ["선반"],
+          };
+          // ─ 놀이·취미 › 차고·정비 ─
+          ITEMS.motorbike = {
+            n: "오토바이", c: "놀이·취미", L: "f", w: 3, d: 1, A: "#c94f5d", sec: RUB, tog: "전조등",
+            b: (on) => [
+              ...wheel(8, 7.2, 14, 6.2, 3.6), ...wheel(40, 7.2, 14, 6.2, 3.6),
+              B(3, 5.6, 13.6, 11, 4.8, 1.4, "A"), B(1.8, 6.4, 13.4, 1.4, 3.2, 2, on ? "#ff4a4a" : "#a8303a", { e: on ? 1 : 0 }),
+              ...P([8, 5.4, 7.2], [20, 5.4, 9], 1.2, MTD), ...P([8, 10.6, 7.2], [20, 10.6, 9], 1.2, MTD),
+              ...P([15, 11.6, 5.4], [4, 11.6, 7.4], 2, MT), C(2.4, 11, 6.4, 3, 2, 2, "#5b616b"),
+              B(17, 5, 4, 11, 6, 6.4, "#5b616b"),
+              ...[0, 1, 2, 3].map((i) => B(17.6 + i * 2.6, 4.4, 5, 1.2, 7.2, 5.4, "#7d848f")),
+              ...P([28, 8, 6], [37, 8, 18], 1.6, "#3a3d42"), ...P([17, 8, 9], [10, 8, 14.6], 1.6, "#3a3d42"),
+              B(11, 4.8, 9.4, 8, 6.4, 5.4, "A"),
+              B(8.4, 5, 14.6, 13, 6, 2.6, "#2a2a2a"), B(18, 5.2, 16, 4, 5.6, 2, "#2a2a2a"),
+              E(20.4, 4.2, 12.8, 13, 7.6, 8, "A"), E(23, 5, 19.6, 6, 3, 1.2, "L"),
+              ...P([40, 6, 7.2], [36.2, 6, 20], 1.2, MT), ...P([40, 10, 7.2], [36.2, 10, 20], 1.2, MT),
+              B(34.4, 6.4, 13.8, 10, 3.2, 1.2, "A"),
+              B(35.4, 1.4, 21, 1.4, 13.2, 1.2, "#3a3d42"), B(35.2, 0.8, 20.6, 1.8, 2.4, 2, RUB), B(35.2, 12.8, 20.6, 1.8, 2.4, 2, RUB),
+              ...P([35.8, 3, 21.8], [34.8, 2.4, 25], 0.6, MT), ...P([35.8, 13, 21.8], [34.8, 13.6, 25], 0.6, MT),
+              E(33.6, 1.4, 24.6, 2, 2.6, 1.8, "#3a3d42"), E(33.6, 12.2, 24.6, 2, 2.6, 1.8, "#3a3d42"),
+              E(36.4, 5.6, 16.6, 4, 4.8, 4.4, "A"), ell(39.2, 6.4, 17.4, 1.8, 3.2, 2.8, on ? "#fff6c8" : "#c8d0d8", { e: on ? 1 : 0 }),
+              ...P([26, 4, 3], [29.4, 1.4, 0.2], 0.8, MTD),
+            ],
+            li: [[44, 8, 18, 46, "#fff2c0", 0, 0.75]], nocol: false, multi: 0, one: 0, pn: ["차체", "시트"],
+          };
+          ITEMS.scooter = {
+            n: "스쿠터", c: "놀이·취미", L: "f", w: 2, d: 1, A: "#9fd4c8", sec: "#8a5530", tog: "전조등",
+            b: (on) => [
+              ...wheel(7.4, 4.6, 9, 6.4, 3.2, "#e6ecf0"), ...wheel(25.4, 4.6, 9, 6.4, 3.2, "#e6ecf0"),
+              E(1, 3.2, 5, 15, 9.6, 11.6, "A"), B(9, 3.4, 10, 3, 9.2, 2, "A"),
+              B(10.8, 4.4, 4.6, 12, 7.2, 2, "A"), B(11, 4.6, 6.6, 11.6, 6.8, 0.2, "#6a6a6a"),
+              B(21.4, 3.4, 4.6, 3, 9.2, 14.4, "A"), E(20.4, 3, 12.6, 4.4, 10, 8, "A"),
+              E(20.6, 5.6, 7.4, 10, 4.8, 6, "A"),
+              ...P([23.2, 8, 17], [24.6, 8, 23.6], 1.6, "a"),
+              B(23, 2, 22.6, 2.6, 12, 2.4, "A"), B(23.2, 0.6, 22.8, 2, 2.2, 2, "#3a3a3a"), B(23.2, 13.2, 22.8, 2, 2.2, 2, "#3a3a3a"),
+              ell(25, 6.2, 22, 2, 3.6, 3.6, on ? "#fff6c8" : "#e6ecf0", { e: on ? 1 : 0 }),
+              ...P([24, 3, 25], [23.4, 2.4, 28], 0.6, MT), ...P([24, 13, 25], [23.4, 13.6, 28], 0.6, MT),
+              C(22.4, 1, 27.6, 2.6, 2.6, 0.6, MT), C(22.4, 12.4, 27.6, 2.6, 2.6, 0.6, MT),
+              B(3.4, 4.8, 16, 11, 6.4, 2.6, "#8a5530"), B(4.4, 5.4, 18.4, 9, 5.2, 0.4, "#a8754c"),
+              B(0.4, 5, 16, 3.4, 6, 1, MT), B(0.6, 5.4, 17, 3, 5.2, 3.6, "#f4efe6"),
+              ell(0.2, 6.4, 13, 1.4, 3.2, 2, on ? "#ff4a4a" : "#a8303a", { e: on ? 1 : 0 }),
+              ...P([11, 3.4, 3], [13, 1.4, 0.2], 0.7, MTD),
+            ],
+            li: [[30, 8, 22, 36, "#fff2c0", 0, 0.7]], nocol: false, multi: 0, one: 0, pn: ["차체", "시트"],
+          };
+          ITEMS.tirepile = {
+            n: "타이어 더미", c: "놀이·취미", L: "f", w: 2, d: 1, A: RUB,
+            b: () => {
+              const r = [];
+              [[0.6, 0.8], [1.4, 0.4], [0.4, 1.2], [1, 0.6]].forEach(([dx, dy], i) => {
+                const z = i * 4.6;
+                r.push(C(dx, dy, z, 14.4, 14.4, 4.6, "A"), C(dx - 0.2, dy - 0.2, z + 1.6, 14.8, 14.8, 1.4, "a"));
+                if (i === 3) r.push(C(dx + 3.6, dy + 3.6, z + 4.6, 7.2, 7.2, 0.15, RUBD), C(dx + 4.6, dy + 4.6, z + 4.7, 5.2, 5.2, 0.1, "#0c0c0e"));
+              });
+              // 오른쪽: 휠이 끼워진 타이어 두 개
+              [[17.4, 1.2], [17.8, 0.8]].forEach(([dx, dy], i) => {
+                const z = i * 4.6;
+                r.push(C(dx, dy, z, 13.6, 13.6, 4.6, "A"), C(dx - 0.2, dy - 0.2, z + 1.6, 14, 14, 1.4, "a"));
+              });
+              r.push(C(20.8, 3.8, 9.2, 8, 8, 0.6, "#b0b8c0"), C(22.6, 5.6, 9.8, 4.4, 4.4, 0.4, "#8e98a4"), C(23.8, 6.8, 10.2, 2, 2, 0.4, "#5b616b"));
+              r.push(...[0, 1, 2, 3, 4].map((i) => { const a = i / 5 * Math.PI * 2; return C(24.4 + Math.cos(a) * 3.2, 7.4 + Math.sin(a) * 3.2, 9.8, 0.9, 0.9, 0.4, "#5b616b"); }));
+              return r;
+            },
+            top: 18.4, nocol: false, multi: 0, one: 1, pn: ["타이어"],
+          };
+          ITEMS.toolboard = {
+            n: "공구 벽판", c: "놀이·취미", L: "w", w: 2, d: 2, A: "#c9b48c",
+            b: () => [
+              B(1, 0, 1, 30, 1, 30, "A", { t: "peg" }),
+              // 망치 · 드라이버 셋 · 스패너 셋 · 펜치 · 줄자 · 톱
+              B(3.4, 1, 14, 1.4, 1.4, 12, "#a8754c"), B(2, 1, 24.6, 4.4, 1.8, 2.2, "#5b616b"), B(1.4, 1.2, 25, 1, 1.4, 1.4, "#3a3d42"),
+              ...[0, 1, 2].flatMap((i) => [B(7.6 + i * 2.6, 1, 21, 1.6, 1.6, 5, ["#c94f5d", "#ffcf6b", "#4f7cc4"][i]), B(8.1 + i * 2.6, 1.3, 16 + i, 0.6, 0.6, 5 - i, MT)]),
+              B(6.6, 1, 26.6, 9, 1.2, 0.8, "#3a3d42"),
+              ...[0, 1, 2, 3].flatMap((i) => [B(17 + i * 3.2, 1, 17 + i * 1.2, 1.2, 0.8, 9 - i * 1.2, MT), B(16.5 + i * 3.2, 1, 25.6, 2.2, 0.8, 1.8, MT)]),
+              B(16.4, 1, 27.4, 13, 1, 0.8, "#3a3d42"),
+              ...P([4, 1.4, 4], [6, 1.4, 11], 0.9, "#c94f5d"), ...P([7.4, 1.4, 4], [5.6, 1.4, 11], 0.9, "#c94f5d"), E(4.6, 1, 10.4, 2.4, 1.2, 2.6, MTD),
+              E(10, 0.8, 4.4, 5, 2.6, 5, "#ffcf6b"), E(11.4, 0.8, 5.8, 2.2, 2.8, 2.2, "#3a3a3a"), B(13.8, 1.8, 5.6, 2, 0.4, 0.8, "#f4efe6"),
+              B(17, 1, 4.2, 11, 0.5, 5, "#c9d0d8"), B(17, 1, 3.4, 11, 0.5, 0.8, "#8e98a4"), B(27.4, 1, 3, 3.4, 1.4, 6.2, "#c94f5d"),
+              B(2, 1, 1.6, 28, 4.6, 0.8, "#8a5530"), C(4, 2, 2.4, 3.6, 3, 4, "#5fae7c"), C(4.8, 2.4, 6.4, 2, 2, 0.4, "#3a3a3a"),
+            ],
+            nocol: false, multi: 0, one: 1, pn: ["타공판"],
+          };
+          ITEMS.helmetrack = {
+            n: "헬멧 거치대", c: "놀이·취미", L: "f", w: 1, d: 1, A: "#c94f5d", sec: "#f4efe6",
+            b: () => [
+              C(2, 2, 0, 12, 12, 1.4, "#3a3d42"), C(7, 7, 1.4, 2, 2, 22, "#5b616b"),
+              E(2.6, 2.6, 20.8, 10.8, 10.8, 10, "A"), B(2.6, 2.6, 20.8, 10.8, 10.8, 2.4, "a", { sph: "cyl" }),
+              E(3.4, 7.4, 22.8, 9.2, 6.6, 5.6, GLS), E(5, 12.4, 25.6, 3, 1.2, 1.4, "#8fb0c8"),
+              E(7.2, 3, 29.6, 1.6, 9, 1.4, "#f4efe6"),
+              B(9, 7.4, 15.4, 5.6, 1.2, 1.2, "#3a3d42"), B(13.6, 7.4, 13.8, 1.2, 1.2, 2.8, "#3a3d42"),
+              B(9.4, 4.4, 7.4, 6.6, 7.2, 6.4, "#f4efe6", { sph: "dome" }), B(9.2, 4.2, 7, 7, 7.6, 0.8, "#3a3d42", { sph: "cyl" }),
+              B(9.6, 10.6, 6.2, 5.2, 1.2, 2.2, "#3a3d42"), B(11.4, 10.6, 4.4, 1.6, 1, 2.4, "#3a3d42"),
+              B(1.6, 7.4, 12.2, 5.6, 1.2, 1.2, "#3a3d42"),
+              E(1, 6.4, 7.6, 3.4, 3, 4.8, "#2a2a2a"), E(3.2, 6.8, 8.4, 2.4, 2.4, 3.6, "#2a2a2a"),
+            ],
+            nocol: false, multi: 0, one: 0, pn: ["풀페이스 헬멧", "오픈 헬멧"],
+          };
+        }
         // ── 벽 장식 › 걸이·장식품: 검 거치대 · 방패와 교차 검 · 총기 진열대 · 도검 거치대 (3단) · 권총 진열 액자 ──
         {
           const STL = "#c9d0d8", STH = "#eef2f6", STD = "#8e98a4", GLD = "#d8b04a", GRP = "#4a2f22", GUN = "#3a3d42", GUND = "#25272b", WDS = "#8a5a36";
@@ -24803,7 +25021,7 @@ D.rubberduck.b=()=>[E(-.1,.55,0,8.1,7.7,5.65,'A'),E(.45,.05,3.25,3.0,2.65,3.0,'A
           }
           if (MESS_SPARK.length) dirty = 1;
         }
-        const CAT_PLAN = [["침대",[["1인·2인 침대",["bed","doublebed","platformbed","lowbed","logbed","roundbed","heartbed","shellbed"]],["캐노피·특별한 침대",["canopy","royalbed","coffinbed","teepee"]],["2층·벙커 침대",["bunkbed","logbunk","loftbed","loftdesk"]],["요·데이베드·해먹",["futon","daybed","hammock","crib"]]]],["소파·의자",[["소파",["sofa","loveseat","sectional","chesterfield","floralsofa","curvesofa","logsofa","builtinsofa","builtincorner","chaise"]],["안락의자·라운지",["armchair","quiltchair","bouclechair","rocking","rattanchair","hangingchair","loungechair","throne","beanbag"]],["의자·스툴",["chair","slatchair","shellchair","foldingchair","schoolchair","officechair","gamingchair","barstool","stool","stumpstool","pouf","ottoman","clothchair"]],["벤치·좌식",["bench","storagebench","windowseat","parkbench","stonebench","ironbench","floorchair","hkboryo","hkmaru"]]]],["테이블·책상",[["책상",["desk","computerdesk","gamingdesk","standingdesk","cornerdesk","roundcornerdesk","rounddesk","ovaldesk","pebbledesk","halfmoondesk","kidsdesk","schooldesk","lectern","drawingtable","rolltop","hkseoan","gamingsetup"]],["식탁·테이블",["table","roundtable","diningtable","rounddining","logtable","island","cafetable","coffeetable","aquatable","stumptable","collecttable"]],["좌식 상·찻상",["lowtable","teatable","kotatsu","hkchatak","hksoban"]],["화장대·협탁·콘솔",["vanity","rococovanity","nightstand","sidetable","consoletable","marbleconsole"]],["작업대·특별한 테이블",["wrapbench","shopcounter","spelllectern","tarottable","labbench","fumehood"]]]],["수납",[["옷장·서랍장",["wardrobe","loftwardrobe","dresser","tallchest","logdresser","hanger","coatrack","quiltrack","shoerack","schoollocker","steelcabinet","hilocker","umbrellastand"]],["책장·선반",["bookshelf","tallshelf","laddershelf","stairshelf","archshelf","cornershelf","rotatingbookcase","bookcart","lowshelf","cubeshelf","emptyshelf","metalshelf","tvstand"]],["진열장·장식장",["displaycase","curiocabinet","antiquecabinet","dollcabinet","cameracase","miniaturecase","figurestand","winecabinet","recordbin","cassettetower","potionshelf","apothecary","reagentcabinet","incubator","filecab","figurecase","acrylicstand","gameshelf","mangashelf"]],["전통 가구",["jagae","mungap","hkbandaji","hknong","hksabang"]],["상자·트렁크·바구니",["chest","trunk","lockbox","toybox","basket","dryingrack","paperrollstand","gothiccoffin","woodpilewall"]]]],["주방",[["주방 가구·가전",["counter","sink","stove","fridge","microwave","ricecooker","toaster","coffeemachine","homebar"]],["찬장·선반",["cupboard","piesafe","spicerack","dishrack","winerack","teatrolley"]],["냄비·그릇",["kettle","pot","dishstack","enamelset","breadbasket","cakestand","thermos"]],["컵·차·술",["mug","teacup","teapot","hkdagi","wineglass","wineset"]],["음식·간식",["cake","cupcake","donut","macarons","candyjar","fruitbowl"]]]],["욕실",[["욕조·샤워",["bathtub","marbletub","hinoki","shower"]],["세면대·변기",["washbasin","ovalsink","toilet","towelrail","toothcup"]]]],["가전",[["TV·영상",["tv","tvlarge","tvwall","crt","vcrtv","tvunit"]],["음향",["speaker","boombox","paspeaker"]],["난로·벽난로",["fireplace","cabinhearth","woodstove","oilheater","heater","hkhwaro"]],["바람·공기",["fan","wallfan","ceilfan","standac","wallac","airpurifier"]],["생활 가전",["washer","robotvac","printer"]]]],["조명",[["천장 조명",["flatceiling","fluorlight","pendant","pendantcluster","chandelier","jellychandelier","crystalchandelier","branchchandelier","plantchandelier","paperlantern","hkchorong","hkhanjiceil","dryceiling","discoball"]],["스탠드·벽등",["floorlamp","arclamp","tripodlamp","tubelamp","paperlamp","hanjilamp","globelamp","walllamp","neon","rgbstrip","fairy"]],["탁상·무드등",["tablelamp","desklamp","moonlamp","starlamp","mushroomlamp","saltlamp","lavalamp","glowjar","oillamp","lantern"]],["촛불",["candle","candlejar","candlecluster","candelabra","skullcandle"]],["야외 조명",["streetlamp","gardenlamp","shepherdlantern"]],["신비한 빛",["fireflies","wisp","spiritlantern"]]]],["벽 장식",[["액자·그림",["frame","frameset","frameset3","wallart","hksansu","hkjokja","photowall","polaroids","poster","butterfly","butterflycase","recordwall","worldmap","periodictable"]],["거울",["mirror","roundmirror","sunmirror","wavemirror","giltmirror"]],["시계",["clock","bigclock","cuckoo","worldclocks","clockcase"]],["벽 선반·보드",["shelf","wallshelf","collectwall","perfumeshelf","teacupshelf","vaseledge","pegboard","corkboard","whiteboard","rollingwhiteboard","blackboard","badgeboard","calendar"]],["걸이·장식품",["hathooks","herbrack","drybundle","ribbonrack","fishingrack","oldkeys","labcoathook","plate","pricechalk","swordrack","crossedswords","katanarack","gunrack","pistolframe","crestbanner"]],["천·걸개",["tapestry","pennant","garland","hoops","dreamcatcher","beadcurtain","pungyeong"]],["벽 가득 장식",["flowerwall","slatwall","otakuwall"]],["문·창호",["paneldoor","gardendoor","hkttisal","hkmanwol"]]]],["창문·커튼",[["창문",["window","bigwindow","wideplainwindow","wideframedwindow","tallplainwindow","tallframedwindow","roundwindow","archwindow","baywindow","skylight"]],["색유리 창",["rosewindow","stainedwindow"]],["커튼·블라인드",["curtains","onecurtain","lacecurtain","blinds","rollshade"]],["창 장식",["windowgarland","starsticker","wreath","suncatcher","moonmobile"]]]],["러그",[["기본 러그",["rug","bigrug","roundrug","ovalrug","bigoval","halfrug","runner","doormat"]],["무늬·소재 러그",["checkrug","striperug","diamondrug","persianrug","jute","tatami","fluffyrug"]],["귀여운 러그",["heartrug","starrug","flowerrug","cloudrug","rainbowrug","waverug","melonrug","eggrug","bearrug","catrug","gamepadrug","pixelheartrug"]],["바닥 무늬",["magiccircle"]]]],["구조·칸막이",[["다락·바닥",["mezzanine","sunkenpit"]],["칸막이",["partition","byeongpung","shoji","slatpartition","tallslat","bamboopartition","curtainpartition","tallcurtain","glasspartition","ironpartition","stainedpartition","shelfpartition","plantpartition","brickwall"]],["아치·기둥·문",["archway","hkmoongate","palacecolumn"]],["천장·퍼걸러",["pergola","wisteriapergola","latticeceiling","glasscanopy","woodroof","gazebo"]],["차양·처마",["shopawning","cafeawning","candyawning","bistroawning","frenchawning","bandawning","domeawning","giwaeave","shingleeave"]]]],["식물",[["작은 화분",["plant","succulent","succtray","cactus","bonsai","fern","snakeplant","lavender","tulip","rose","sunflower","herbcrate"]],["큰 화분·나무",["bigplant","fiddlefig","paradise","palm","areca","banana","olivetree","lemontree","bamboo","topiary","hkplum"]],["꽃병·꽃",["vase","pampas","eucalyptus","sakuravase","bouquet"]],["걸이·벽 식물",["hangplant","hangpothos","pothos","ivy","mossframe","ivytrellis"]],["벽 가득 식물",["greenwall","vinecurtain","wisteriawall","plantshelfwall","bigtrough","railbed","wallbed"]],["화분대·온실",["plantstand","ladderstand","woodstand","planter","minigreenhouse","terrarium"]],["꽃집 진열",["flowerfridge","bucketstand","flowercart","wreathstand","potpyramid","flowerbucket","flowerbasket","seedbasket"]]]],["정원",[["나무·덤불",["cherrytree","maple","pinetree","shrub","rosebush","hydrangea","hedge","reeds","mushrooms"]],["화단·텃밭",["flowerbed","lushbed","circlebed","planterbox","vegbed","stoneurn","stoneborder","tippedpot"]],["바닥·길",["grassrug","grassroundrug","steppingstones","zengarden"]],["울타리·아치",["picketfence","woodfence","ironfence","hedgemaze","rosearch","stonearch"]],["정원 장식",["gnome","stonelantern","angelstatue","stonebird","brokencolumn","gardenwindmill","pinwheelpot","birdhouse","birdcagestand","mailbox","hkjangdok"]],["정원 가구·불",["parasol","gardentableset","campfire"]]]],["물·연못",[["연못·물길",["pond","pondtile","watertile","lilypond","brook","creekbridge","waterfall"]],["분수·물그릇",["fountain","grandfountain","wallfountain","birdbath","lilyjar","hklotus","well"]],["물레방아·물받이",["waterwheel","shishiodoshi"]]]],["동물",[["반려동물",["cat","dog","rabbit","fox","weasel","hamster","chinchilla","duck","capybara","raccoon","chick","redpanda"]],["새·작은 동물",["parrot","ravenperch","hwbat","birdcage"]],["물고기",["fishbowl","fishtank","aquacolumn"]],["동물 용품",["petbed","cattower","cathouse","catbowl"]]]],["악기·음악",[["건반",["piano","grandpiano","organ"]],["현악기",["violin","cello","contrabass","guitar","harp","hkgayageum"]],["관·타악기",["flute","xylophone","drum","drumset"]],["음악 듣기",["turntable","gramophone","jukebox","stereo","musicbox"]],["음악 소품",["musicstand","metronome"]]]],["놀이·취미",[["게임",["arcade","gachamachine","clawmachine","console","rubik","boardgames","chess","chesstable","mahjong","baduk","pooltable","dartboard"]],["만들기·관찰",["easel","spinningwheel","telescope"]],["운동·바깥놀이",["skateboard","rollerskates","bicycle","dumbbell","beachball","sled","swing","bubblemachine"]]]],["인형·쿠션",[["쿠션·담요",["cushion","throwpillow","roundpillow","cushionstack","blanketpile"]],["인형",["teddy","bigteddy","bunnydoll","plushcat","plushdog","penguin","plushdino","plushwhale","plushshark","plushwolf","plushtiger","plushlion","plushfox","rubberduck"]],["목마",["rockinghorse"]]]],["탁상 소품",[["책·문구",["book","bookstack","bookends","books","notebook","pencilcup","deskcalendar","letters","postcardbox","stampalbum","quillset"]],["전자기기",["laptop","monitor","typewriter","headphones","camera","radio","rotaryphone","cassettes","tangledcable","arcadestick","handhelds","vrstand"]],["시계·과학 소품",["deskclock","hourglass","miniglobe","newtoncradle","drinkbird","crystalball","beakerset","testtuberack","microscope","centrifuge"]],["장식·수집품",["photo","snowglobe","piggy","trophy","figurine","marblejar","shellbox","bottleset","jewelbox","crowncushion","lightsticks","gachacaps"]],["화장대 소품",["deskmirror","perfume","diffuser","tissue"]],["원예 소품",["watercan","mister","shears","ribbonbox"]]]],["생활 소품",[["큰 소품",["globe","standmirror","gothicmirror","grandclock","mannequin","skeletonmodel","phonebooth","menuboard","sculpture","hkmoonjar"]],["가방·신발·옷",["suitcase","shoes","itabag","hkdolstep","witchhatstand"]],["바구니·상자",["boxes","logbasket","mushbasket","yarnbasket","trash"]],["판타지 소품",["witchcauldron","witchbroom","specimentank"]],["파티·계절",["balloons","giftbox","tree","bigtree","snowman","pumpkin","ghost"]],["어질러진 방",["clothespile","laundrymountain","messsocks","flipslippers","bagjacket","paperballs","scatteredpapers","parcelpile","trashbags","overflowbin","petbottles","emptycans","snackbag","pizzabox","cupramen","leftovers","dirtydishes","spill","floorstains","dustbunnies","cobweb","wallstain","dustlayer","furtuft","feathers","seedshells"]]]]];
+        const CAT_PLAN = [["침대",[["1인·2인 침대",["bed","doublebed","platformbed","lowbed","logbed","roundbed","heartbed","shellbed"]],["캐노피·특별한 침대",["canopy","royalbed","coffinbed","teepee"]],["2층·벙커 침대",["bunkbed","logbunk","loftbed","loftdesk"]],["요·데이베드·해먹",["futon","daybed","hammock","crib"]]]],["소파·의자",[["소파",["sofa","loveseat","sectional","chesterfield","floralsofa","curvesofa","logsofa","builtinsofa","builtincorner","chaise"]],["안락의자·라운지",["armchair","quiltchair","bouclechair","rocking","rattanchair","hangingchair","loungechair","throne","beanbag"]],["의자·스툴",["chair","slatchair","shellchair","foldingchair","schoolchair","officechair","gamingchair","barstool","stool","stumpstool","pouf","ottoman","clothchair"]],["벤치·좌식",["bench","storagebench","windowseat","parkbench","stonebench","ironbench","floorchair","hkboryo","hkmaru"]]]],["테이블·책상",[["책상",["desk","computerdesk","gamingdesk","standingdesk","cornerdesk","roundcornerdesk","rounddesk","ovaldesk","pebbledesk","halfmoondesk","kidsdesk","schooldesk","lectern","drawingtable","rolltop","hkseoan","gamingsetup"]],["식탁·테이블",["table","roundtable","diningtable","rounddining","logtable","island","cafetable","coffeetable","aquatable","stumptable","collecttable"]],["좌식 상·찻상",["lowtable","teatable","kotatsu","hkchatak","hksoban"]],["화장대·협탁·콘솔",["vanity","rococovanity","nightstand","sidetable","consoletable","marbleconsole"]],["작업대·특별한 테이블",["wrapbench","shopcounter","spelllectern","tarottable","labbench","fumehood"]]]],["수납",[["옷장·서랍장",["wardrobe","loftwardrobe","dresser","tallchest","logdresser","hanger","coatrack","quiltrack","shoerack","schoollocker","steelcabinet","hilocker","umbrellastand"]],["책장·선반",["bookshelf","tallshelf","laddershelf","stairshelf","archshelf","cornershelf","rotatingbookcase","bookcart","lowshelf","cubeshelf","emptyshelf","metalshelf","tvstand"]],["진열장·장식장",["displaycase","curiocabinet","antiquecabinet","dollcabinet","cameracase","miniaturecase","figurestand","winecabinet","recordbin","cassettetower","potionshelf","apothecary","reagentcabinet","incubator","filecab","figurecase","acrylicstand","gameshelf","mangashelf"]],["전통 가구",["jagae","mungap","hkbandaji","hknong","hksabang"]],["상자·트렁크·바구니",["chest","trunk","lockbox","toybox","basket","dryingrack","paperrollstand","gothiccoffin","woodpilewall"]]]],["주방",[["주방 가구·가전",["counter","sink","stove","fridge","microwave","ricecooker","toaster","coffeemachine","homebar"]],["찬장·선반",["cupboard","piesafe","spicerack","dishrack","winerack","teatrolley"]],["냄비·그릇",["kettle","pot","dishstack","enamelset","breadbasket","cakestand","thermos"]],["컵·차·술",["mug","teacup","teapot","hkdagi","wineglass","wineset"]],["음식·간식",["cake","cupcake","donut","macarons","candyjar","fruitbowl"]]]],["욕실",[["욕조·샤워",["bathtub","marbletub","hinoki","shower"]],["세면대·변기",["washbasin","ovalsink","toilet"]],["욕실 소품",["towelbar","bathshelf","towelrail","toothcup"]]]],["가전",[["TV·영상",["tv","tvlarge","tvwall","crt","vcrtv","tvunit","projector","projscreen"]],["음향",["speaker","boombox","paspeaker"]],["난로·벽난로",["fireplace","cabinhearth","woodstove","oilheater","heater","hkhwaro"]],["바람·공기",["fan","wallfan","ceilfan","standac","wallac","airpurifier"]],["생활 가전",["washer","robotvac","printer"]]]],["조명",[["천장 조명",["flatceiling","fluorlight","pendant","pendantcluster","chandelier","jellychandelier","crystalchandelier","branchchandelier","plantchandelier","paperlantern","hkchorong","hkhanjiceil","dryceiling","discoball"]],["스탠드·벽등",["floorlamp","arclamp","tripodlamp","tubelamp","paperlamp","hanjilamp","globelamp","walllamp","neon","rgbstrip","fairy"]],["탁상·무드등",["tablelamp","desklamp","moonlamp","starlamp","mushroomlamp","saltlamp","lavalamp","glowjar","oillamp","lantern"]],["촛불",["candle","candlejar","candlecluster","candelabra","skullcandle"]],["야외 조명",["streetlamp","gardenlamp","shepherdlantern"]],["신비한 빛",["fireflies","wisp","spiritlantern"]]]],["벽 장식",[["액자·그림",["frame","frameset","frameset3","wallart","hksansu","hkjokja","photowall","polaroids","poster","butterfly","butterflycase","recordwall","worldmap","periodictable"]],["거울",["mirror","roundmirror","sunmirror","wavemirror","giltmirror"]],["시계",["clock","bigclock","cuckoo","worldclocks","clockcase"]],["벽 선반·보드",["shelf","wallshelf","collectwall","perfumeshelf","teacupshelf","vaseledge","pegboard","corkboard","whiteboard","rollingwhiteboard","blackboard","badgeboard","calendar"]],["걸이·장식품",["hathooks","herbrack","drybundle","ribbonrack","fishingrack","oldkeys","labcoathook","plate","pricechalk","swordrack","crossedswords","katanarack","gunrack","pistolframe","crestbanner"]],["천·걸개",["tapestry","pennant","garland","hoops","dreamcatcher","beadcurtain","pungyeong"]],["벽 가득 장식",["flowerwall","slatwall","otakuwall"]],["문·창호",["paneldoor","gardendoor","hkttisal","hkmanwol"]]]],["창문·커튼",[["창문",["window","bigwindow","wideplainwindow","wideframedwindow","tallplainwindow","tallframedwindow","roundwindow","archwindow","baywindow","skylight"]],["색유리 창",["rosewindow","stainedwindow"]],["커튼·블라인드",["curtains","onecurtain","lacecurtain","blinds","rollshade"]],["창 장식",["windowgarland","starsticker","wreath","suncatcher","moonmobile"]]]],["러그",[["기본 러그",["rug","bigrug","roundrug","ovalrug","bigoval","halfrug","runner","doormat"]],["무늬·소재 러그",["checkrug","striperug","diamondrug","persianrug","jute","tatami","fluffyrug"]],["귀여운 러그",["heartrug","starrug","flowerrug","cloudrug","rainbowrug","waverug","melonrug","eggrug","bearrug","catrug","gamepadrug","pixelheartrug"]],["바닥 무늬",["magiccircle"]]]],["구조·칸막이",[["다락·바닥",["mezzanine","sunkenpit"]],["칸막이",["partition","byeongpung","shoji","slatpartition","tallslat","bamboopartition","curtainpartition","tallcurtain","glasspartition","ironpartition","stainedpartition","shelfpartition","plantpartition","brickwall"]],["아치·기둥·문",["archway","hkmoongate","palacecolumn"]],["천장·퍼걸러",["pergola","wisteriapergola","latticeceiling","glasscanopy","woodroof","gazebo"]],["차양·처마",["shopawning","cafeawning","candyawning","bistroawning","frenchawning","bandawning","domeawning","giwaeave","shingleeave"]]]],["식물",[["작은 화분",["plant","succulent","succtray","cactus","bonsai","fern","snakeplant","lavender","tulip","rose","sunflower","herbcrate"]],["큰 화분·나무",["bigplant","fiddlefig","paradise","palm","areca","banana","olivetree","lemontree","bamboo","topiary","hkplum"]],["꽃병·꽃",["vase","pampas","eucalyptus","sakuravase","bouquet"]],["걸이·벽 식물",["hangplant","hangpothos","pothos","ivy","mossframe","ivytrellis"]],["벽 가득 식물",["greenwall","vinecurtain","wisteriawall","plantshelfwall","bigtrough","railbed","wallbed"]],["화분대·온실",["plantstand","ladderstand","woodstand","planter","minigreenhouse","terrarium"]],["꽃집 진열",["flowerfridge","bucketstand","flowercart","wreathstand","potpyramid","flowerbucket","flowerbasket","seedbasket"]]]],["정원",[["나무·덤불",["cherrytree","maple","pinetree","shrub","rosebush","hydrangea","hedge","reeds","mushrooms"]],["화단·텃밭",["flowerbed","lushbed","circlebed","planterbox","vegbed","stoneurn","stoneborder","tippedpot"]],["바닥·길",["grassrug","grassroundrug","steppingstones","zengarden"]],["울타리·아치",["picketfence","woodfence","ironfence","hedgemaze","rosearch","stonearch"]],["정원 장식",["gnome","stonelantern","angelstatue","stonebird","brokencolumn","gardenwindmill","pinwheelpot","birdhouse","birdcagestand","mailbox","hkjangdok"]],["정원 가구·불",["parasol","gardentableset","campfire"]]]],["물·연못",[["연못·물길",["pond","pondtile","watertile","lilypond","brook","creekbridge","waterfall"]],["분수·물그릇",["fountain","grandfountain","wallfountain","birdbath","lilyjar","hklotus","well"]],["물레방아·물받이",["waterwheel","shishiodoshi"]]]],["동물",[["반려동물",["cat","dog","rabbit","fox","weasel","hamster","chinchilla","duck","capybara","raccoon","chick","redpanda"]],["새·작은 동물",["parrot","ravenperch","hwbat","birdcage"]],["물고기",["fishbowl","fishtank","aquacolumn"]],["동물 용품",["petbed","cattower","cathouse","catbowl"]]]],["악기·음악",[["건반",["piano","grandpiano","organ"]],["현악기",["violin","cello","contrabass","guitar","harp","hkgayageum"]],["관·타악기",["flute","xylophone","drum","drumset"]],["음악 듣기",["turntable","gramophone","jukebox","stereo","musicbox"]],["음악 소품",["musicstand","metronome"]]]],["놀이·취미",[["게임",["arcade","gachamachine","clawmachine","console","rubik","boardgames","chess","chesstable","mahjong","baduk","pooltable","dartboard"]],["만들기·관찰",["easel","spinningwheel","telescope"]],["운동·바깥놀이",["skateboard","rollerskates","bicycle","dumbbell","beachball","sled","swing","bubblemachine"]],["차고·정비",["motorbike","scooter","tirepile","toolboard","helmetrack"]]]],["인형·쿠션",[["쿠션·담요",["cushion","throwpillow","roundpillow","cushionstack","blanketpile"]],["인형",["teddy","bigteddy","bunnydoll","plushcat","plushdog","penguin","plushdino","plushwhale","plushshark","plushwolf","plushtiger","plushlion","plushfox","rubberduck"]],["목마",["rockinghorse"]]]],["탁상 소품",[["책·문구",["book","bookstack","bookends","books","notebook","pencilcup","deskcalendar","letters","postcardbox","stampalbum","quillset"]],["전자기기",["laptop","monitor","typewriter","headphones","camera","radio","rotaryphone","cassettes","tangledcable","arcadestick","handhelds","vrstand"]],["시계·과학 소품",["deskclock","hourglass","miniglobe","newtoncradle","drinkbird","crystalball","beakerset","testtuberack","microscope","centrifuge"]],["장식·수집품",["photo","snowglobe","piggy","trophy","figurine","marblejar","shellbox","bottleset","jewelbox","crowncushion","lightsticks","gachacaps"]],["화장대 소품",["deskmirror","perfume","diffuser","tissue"]],["원예 소품",["watercan","mister","shears","ribbonbox"]]]],["생활 소품",[["큰 소품",["globe","standmirror","gothicmirror","grandclock","mannequin","skeletonmodel","phonebooth","menuboard","sculpture","hkmoonjar"]],["가방·신발·옷",["suitcase","shoes","itabag","hkdolstep","witchhatstand"]],["아기 용품",["stroller","highchair"]],["바구니·상자",["boxes","logbasket","mushbasket","yarnbasket","trash"]],["판타지 소품",["witchcauldron","witchbroom","specimentank"]],["파티·계절",["balloons","giftbox","tree","bigtree","snowman","pumpkin","ghost"]],["어질러진 방",["clothespile","laundrymountain","messsocks","flipslippers","bagjacket","paperballs","scatteredpapers","parcelpile","trashbags","overflowbin","petbottles","emptycans","snackbag","pizzabox","cupramen","leftovers","dirtydishes","spill","floorstains","dustbunnies","cobweb","wallstain","dustlayer","furtuft","feathers","seedshells"]]]]];
         const CAT_TABS = CAT_PLAN.map(([t]) => t), CAT_AT = new Map();
         CAT_PLAN.forEach(([t, gs]) => gs.forEach(([g, ks]) => ks.forEach((k) => CAT_AT.set(k, { t, g, i: CAT_AT.size }))));
         // 분류표에 아직 없는 새 가구는 원래 분류를 보고 알맞은 탭 맨 끝 '새로 들어온 가구'에 놓는다
@@ -26515,6 +26733,10 @@ if(style==='ladder'){
         autoAdd("minimal","curvesofa bouclechair tvunit tubelamp glasspartition partition halfrug runner doormat standac wallac printer pendantcluster slatwall metalshelf lowbed wideplainwindow tallplainwindow shoerack ottoman bigwindow wideframedwindow foldingchair",{"win": ["wideplainwindow", "tallplainwindow"]});
         autoAdd("modern","curvesofa bouclechair tvwall tvunit pendantcluster tubelamp standac wallac glasspartition ironpartition metalshelf sculpture tallframedwindow wideplainwindow robotvac builtincorner bigrug wavemirror",{"win": ["tallframedwindow", "wideplainwindow"], "ceil": ["pendantcluster"]});
         autoAdd("metal","ironpartition metalshelf printer fan wallfan standac washer");
+        autoAdd("metal","toolboard tirepile motorbike helmetrack");
+        autoAdd("modern","projector projscreen");
+        autoAdd("minimal","projscreen");
+        autoAdd("retro","scooter helmetrack");
         autoAdd("marble","marbleconsole rounddining palacecolumn angelstatue stoneurn brokencolumn marbletub ovalsink toilet washbasin towelrail");
         autoAdd("wood","loftdesk loftwardrobe slatwall cornershelf shoerack shelfpartition mezzanine dog chair");
         autoAdd("lightwood","loftdesk loftwardrobe slatwall shelfpartition");
